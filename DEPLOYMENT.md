@@ -25,26 +25,38 @@ Set these in the hosting provider's production environment; do not commit them:
 
 Keep `ADMIN_SESSION_SECRET` and provider credentials server-side. Use a unique production password and signing key, not the example values.
 
-## Vercel + Neon launch without GitHub
+## Current deployment status
+
+- Vercel project `bigyan-website` has a Production deployment; its homepage returned HTTP 200 on the last check.
+- Neon project `bigyan-website-prod` is provisioned in Singapore. The app migrations have been applied and the resulting schema was verified.
+- The required Production environment variables have not yet been added to Vercel. Database-backed pages and admin functions are not confirmed ready until they are configured and tested.
+- `bigyansanjyal.com.np` remains attached to the older Vercel project `bigyan-sanjyal`. It has not been moved to `bigyan-website`.
+
+See [PROJECT_PROGRESS.md](./PROJECT_PROGRESS.md) for the broader project snapshot and ordered remaining work.
+
+## Vercel + Neon deployment
 
 This project can be deployed directly from the local workspace with the Vercel CLI; no GitHub push is needed.
 
-1. Create a Neon project for PostgreSQL 15 or newer. Choose a region near your expected visitors (Mumbai, if available, is a nearby option for Nepal). Review Neon plan limits and pricing before choosing a plan.
-2. Link this workspace to a Vercel project with `vercel link`. The current machine is authenticated with Vercel, but this workspace is not linked to a project yet.
-3. Add the required production variables from the table above in the Vercel project's **Settings → Environment Variables**. Use Neon’s pooled connection string for `DATABASE_URL`, with SSL enabled. Do not use the example admin credentials.
-4. Pull the production environment into an ignored local file and preview the database migration path:
+1. Use the existing Neon project `bigyan-website-prod`; do not point this app at the older database. Review Neon plan limits before choosing or changing a plan.
+2. This workspace is linked to the Vercel project `bigyan-website`. If the link is missing on another machine, use `vercel link` and select that project.
+3. Add `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_SESSION_SECRET` to the Vercel project's **Settings → Environment Variables** for Production. Use the pooled Neon URL for runtime `DATABASE_URL`, with SSL enabled. The current values are in the ignored local file `.env.neon-website-prod.local`; do not put them in Git or chat.
+4. Redeploy after setting the variables. The homepage-only HTTP check does not verify database-backed functionality.
+5. The production database migrations have already been applied and verified. Do not reapply the baseline. For future schema changes, back up the database, review the migration preview, and use the direct (unpooled) Neon URL for migration commands:
 
    ```powershell
-   vercel env pull .env.production.local --environment production
-   $env:DOTENV_CONFIG_PATH = ".env.production.local"
+   $directUrl = node -e "require('dotenv').config({ path: '.env.neon-website-prod.local' }); process.stdout.write(process.env.DIRECT_DATABASE_URL || '')"
+   if ([string]::IsNullOrWhiteSpace($directUrl)) { throw "DIRECT_DATABASE_URL is missing from the local deployment file." }
+   $env:DATABASE_URL = $directUrl
    npx prisma migration status --space app --ascii
    npx prisma db migrate --show
+   Remove-Variable directUrl
+   Remove-Item Env:DATABASE_URL
    ```
 
-   Keep `.env.production.local` private; `.env*` files are ignored by Git. Check that the Neon database is new and empty and review the preview before applying anything. For an existing database, stop and verify its schema and migration history first.
-5. After confirming the exact migration plan and target, apply it with `npx prisma db migrate`. This changes the production database; do not run it if the preview is unexpected.
-6. Deploy the current local code with `vercel deploy --prod`. This uploads the working tree directly to Vercel and does not push to GitHub.
-7. Add `bigyansanjyal.com.np` to the Vercel project’s domains. Follow the DNS records Vercel displays at the domain registrar, then wait for Vercel to verify the domain and issue HTTPS.
+   The Prisma config reads `DATABASE_URL`; the commands above set it to the direct URL for migrations. Use the pooled URL for app runtime. Keep both URLs private. `.env*` files are ignored by Git.
+6. Test the public pages, admin login, CMS saves, contact submission persistence, and CV download on the Production deployment.
+7. After those checks pass, remove `bigyansanjyal.com.np` from the old Vercel project, add it to `bigyan-website`, and follow the DNS instructions Vercel displays. Verify domain ownership and HTTPS before considering the move complete.
 
 Use separate database credentials for Preview and Production if Preview deployments are enabled. Do not point test deployments at production data.
 
@@ -55,8 +67,8 @@ The repository has two app migrations: `20261127T1917_baseline` creates the core
 Before any production migration:
 
 1. Take a database backup.
-2. Check the live contract and migration history with the Prisma CLI (`npx prisma db verify --db "$DATABASE_URL"` and `npx prisma migration status`).
-3. Preview the migration route with `npx prisma db migrate --db "$DATABASE_URL" --show`.
+2. Set `DATABASE_URL` to the direct Neon URL using the PowerShell snippet above, then check the live contract and migration history with the Prisma CLI (`npx prisma db verify --db "$env:DATABASE_URL"` and `npx prisma migration status`).
+3. Preview the migration route with `npx prisma db migrate --show`.
 4. Compare the preview with the live schema and have the database owner approve the exact changes before applying anything.
 
 Do not run the baseline against an existing database until its schema and migration history have been confirmed. This project does not apply migrations during build or container startup.
@@ -65,7 +77,7 @@ Do not run the baseline against an existing database until its schema and migrat
 
 GitHub Actions runs lint, TypeScript, unit tests, and a production build on pushes and pull requests. Vercel should build from the same branch after CI passes. The CI build uses placeholder credentials and does not connect to a database.
 
-For a release, confirm the production environment variables, verify the database migration state, and test the admin login, public pages, contact submission, and media uploads. No production database or hosting provider has been connected by this setup.
+For a release, confirm the production environment variables, verify the database migration state, and test the admin login, public pages, contact submission, and any configured media uploads. The current Vercel deployment and Neon database are connected, but production environment configuration and custom-domain migration remain pending.
 
 ## Known follow-up
 

@@ -2,6 +2,8 @@
 
 Portfolio website built with Next.js, React, TypeScript, and PostgreSQL. It includes projects, skills, experience, education, blog, contact, CV, and a private admin CMS.
 
+See [PROJECT_PROGRESS.md](./PROJECT_PROGRESS.md) for the current implementation and deployment status, and [DEPLOYMENT.md](./DEPLOYMENT.md) for production deployment steps.
+
 ## Local setup
 
 Use Node.js 22.6 or newer.
