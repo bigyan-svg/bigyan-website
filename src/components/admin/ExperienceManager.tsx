@@ -21,6 +21,7 @@ import {
 import "@/app/admin/skills/skills-manager.css";
 import "@/app/admin/experience/experience-manager.css";
 import AdminWorkspaceSidebar from "@/components/admin/AdminWorkspaceSidebar";
+import CloudinaryUrlField from "@/components/admin/CloudinaryUrlField";
 
 interface ExperienceResource {
   id: string;
@@ -117,7 +118,7 @@ function ResourceEditor({
       <span className="sm-resource-icon"><FileText aria-hidden="true" /></span>
       <label className="sm-field"><span>Title</span><input value={resource.title} onChange={(event) => onChange({ title: event.target.value })} placeholder="Certificate or supporting document" /></label>
       <label className="sm-field"><span>Format</span><input value={resource.format} onChange={(event) => onChange({ format: event.target.value })} placeholder="PDF" /></label>
-      <label className="sm-field"><span>URL</span><input value={resource.url} onChange={(event) => onChange({ url: event.target.value })} placeholder="https://… or /media/file.pdf" /></label>
+      <CloudinaryUrlField className="sm-field" label="URL" value={resource.url} onChange={(url) => onChange({ url })} kind="document" />
       <button type="button" className="sm-icon-button is-danger" onClick={onRemove} aria-label={`Remove ${resource.title || "document"}`}><Trash2 aria-hidden="true" /></button>
     </div>
   );
@@ -380,7 +381,7 @@ export default function ExperienceManager() {
                             <div className="em-logo-preview">
                               {entry.organizationLogoUrl ? <Image src={entry.organizationLogoUrl} alt="" width={56} height={56} unoptimized /> : <Briefcase aria-hidden="true" />}
                             </div>
-                            <label className="sm-field"><span>Organization logo URL</span><input value={entry.organizationLogoUrl} onChange={(event) => updateEntry(entry.id, { organizationLogoUrl: event.target.value })} placeholder="https://… or /media/logo.png" /></label>
+                            <CloudinaryUrlField className="sm-field" label="Organization logo URL" value={entry.organizationLogoUrl} onChange={(organizationLogoUrl) => updateEntry(entry.id, { organizationLogoUrl })} kind="image" placeholder="https://… or /media/logo.png" />
                           </div>
                           <div className="em-fields-grid">
                             <label className="sm-field"><span>Role / position</span><input value={entry.role} onChange={(event) => updateEntry(entry.id, { role: event.target.value })} placeholder="Role or project position" required /></label>
@@ -436,7 +437,7 @@ export default function ExperienceManager() {
                           <label className="sm-field"><span>Role</span><input value={endorsement.role} onChange={(event) => updateEndorsement(endorsement.id, { role: event.target.value })} placeholder="Their role" /></label>
                           <label className="sm-field"><span>Organization</span><input value={endorsement.organization} onChange={(event) => updateEndorsement(endorsement.id, { organization: event.target.value })} placeholder="Organization" /></label>
                           <label className="sm-field"><span>Profile URL</span><input type="url" value={endorsement.profileUrl} onChange={(event) => updateEndorsement(endorsement.id, { profileUrl: event.target.value })} placeholder="Optional public profile URL" /></label>
-                          <label className="sm-field"><span>Avatar URL</span><input value={endorsement.avatarUrl} onChange={(event) => updateEndorsement(endorsement.id, { avatarUrl: event.target.value })} placeholder="https://… or /media/avatar.png" /></label>
+                          <CloudinaryUrlField className="sm-field" label="Avatar URL" value={endorsement.avatarUrl} onChange={(avatarUrl) => updateEndorsement(endorsement.id, { avatarUrl })} kind="image" placeholder="https://… or /media/avatar.png" />
                           <label className="sm-field em-quote-field"><span>Quote</span><textarea rows={3} value={endorsement.quote} onChange={(event) => updateEndorsement(endorsement.id, { quote: event.target.value })} placeholder="Recommendation text" /></label>
                         </div>
                       </article>

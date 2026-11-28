@@ -21,6 +21,7 @@ import {
 import "@/app/admin/skills/skills-manager.css";
 import "@/app/admin/education/education-manager.css";
 import AdminWorkspaceSidebar from "@/components/admin/AdminWorkspaceSidebar";
+import CloudinaryUrlField from "@/components/admin/CloudinaryUrlField";
 
 interface EducationResource {
   id: string;
@@ -193,7 +194,7 @@ function ResourceEditor({
       <span className="sm-resource-icon"><FileText aria-hidden="true" /></span>
       <label className="sm-field"><span>Document title</span><input value={resource.title} onChange={(event) => onChange({ title: event.target.value })} placeholder="Transcript or certificate" /></label>
       <label className="sm-field"><span>Format</span><input value={resource.format} onChange={(event) => onChange({ format: event.target.value })} placeholder="PDF" /></label>
-      <label className="sm-field"><span>File URL</span><input value={resource.url} onChange={(event) => onChange({ url: event.target.value })} placeholder="https://… or /media/file.pdf" /></label>
+      <CloudinaryUrlField className="sm-field" label="File URL" value={resource.url} onChange={(url) => onChange({ url })} kind="document" />
       <button type="button" className="sm-icon-button is-danger" onClick={onRemove} aria-label={`Remove ${resource.title || "document"}`}><Trash2 aria-hidden="true" /></button>
     </div>
   );
@@ -511,7 +512,7 @@ export default function EducationManager() {
                           <div className="edu-entry-identity">
                             <div className="edu-logo-preview">{entry.institutionLogoUrl ? <Image src={entry.institutionLogoUrl} alt="" width={60} height={60} unoptimized /> : <GraduationCap aria-hidden="true" />}</div>
                             <label className="sm-field"><span>Degree &amp; major</span><input value={entry.degree} onChange={(event) => updateEntry(entry.id, { degree: event.target.value })} placeholder="Degree or qualification" required /></label>
-                            <label className="sm-field"><span>Institution logo URL</span><input value={entry.institutionLogoUrl} onChange={(event) => updateEntry(entry.id, { institutionLogoUrl: event.target.value })} placeholder="Optional URL or /media/logo.png" /></label>
+                            <CloudinaryUrlField className="sm-field" label="Institution logo URL" value={entry.institutionLogoUrl} onChange={(institutionLogoUrl) => updateEntry(entry.id, { institutionLogoUrl })} kind="image" placeholder="Optional URL or /media/logo.png" />
                           </div>
                           <div className="edu-fields-grid">
                             <label className="sm-field"><span>Field / major</span><input value={entry.field} onChange={(event) => updateEntry(entry.id, { field: event.target.value })} placeholder="Area of study" /></label>
@@ -566,7 +567,7 @@ export default function EducationManager() {
                           <label className="sm-field"><span>Period</span><input value={item.period} onChange={(event) => updateResearch(item.id, { period: event.target.value })} placeholder="Dates or term" /></label>
                           <label className="sm-field"><span>Location</span><input value={item.location} onChange={(event) => updateResearch(item.id, { location: event.target.value })} placeholder="Optional location" /></label>
                         </div>
-                        <label className="sm-field"><span>Logo URL</span><input value={item.logoUrl} onChange={(event) => updateResearch(item.id, { logoUrl: event.target.value })} placeholder="Optional logo URL" /></label>
+                        <CloudinaryUrlField className="sm-field" label="Logo URL" value={item.logoUrl} onChange={(logoUrl) => updateResearch(item.id, { logoUrl })} kind="image" placeholder="Optional logo URL" />
                         <label className="sm-field"><span>Summary</span><textarea rows={3} value={item.summary} onChange={(event) => updateResearch(item.id, { summary: event.target.value })} placeholder="Factual overview" /></label>
                         <TextListField label="Methods / skills" values={item.skills} onChange={(skills) => updateResearch(item.id, { skills })} placeholder={"Method or tool\nRelevant skill"} />
                         <label className="edu-inline-toggle"><input type="checkbox" checked={item.visible} onChange={(event) => updateResearch(item.id, { visible: event.target.checked })} />Show on live site</label>
@@ -593,7 +594,7 @@ export default function EducationManager() {
                           <label className="sm-field"><span>Date</span><input value={item.date} onChange={(event) => updateCertification(item.id, { date: event.target.value })} placeholder="Completion date" /></label>
                           <label className="sm-field"><span>Credential ID</span><input value={item.credentialId} onChange={(event) => updateCertification(item.id, { credentialId: event.target.value })} placeholder="Optional credential ID" /></label>
                           <label className="sm-field"><span>Verification URL</span><input value={item.credentialUrl} onChange={(event) => updateCertification(item.id, { credentialUrl: event.target.value })} placeholder="Optional verification link" /></label>
-                          <label className="sm-field"><span>Certificate file URL</span><input value={item.fileUrl} onChange={(event) => updateCertification(item.id, { fileUrl: event.target.value })} placeholder="Optional PDF URL" /></label>
+                          <CloudinaryUrlField className="sm-field" label="Certificate file URL" value={item.fileUrl} onChange={(fileUrl) => updateCertification(item.id, { fileUrl })} kind="document" placeholder="Optional PDF URL" />
                         </div>
                         <label className="sm-field"><span>Description</span><textarea rows={2} value={item.description} onChange={(event) => updateCertification(item.id, { description: event.target.value })} placeholder="Optional context" /></label>
                         <label className="edu-inline-toggle"><input type="checkbox" checked={item.visible} onChange={(event) => updateCertification(item.id, { visible: event.target.checked })} />Show on live site</label>
@@ -616,7 +617,7 @@ export default function EducationManager() {
                           <label className="sm-field"><span>Date</span><input value={item.date} onChange={(event) => updateAward(item.id, { date: event.target.value })} placeholder="Year or date" /></label>
                         </div>
                         <label className="sm-field"><span>Description</span><textarea rows={2} value={item.description} onChange={(event) => updateAward(item.id, { description: event.target.value })} placeholder="Optional details" /></label>
-                        <label className="sm-field"><span>Supporting document URL</span><input value={item.documentUrl} onChange={(event) => updateAward(item.id, { documentUrl: event.target.value })} placeholder="Optional document link" /></label>
+                        <CloudinaryUrlField className="sm-field" label="Supporting document URL" value={item.documentUrl} onChange={(documentUrl) => updateAward(item.id, { documentUrl })} kind="document" placeholder="Optional document link" />
                         <label className="edu-inline-toggle"><input type="checkbox" checked={item.visible} onChange={(event) => updateAward(item.id, { visible: event.target.checked })} />Show on live site</label>
                       </article>
                     ))}

@@ -1,0 +1,153 @@
+.cloudinary-url-field {
+  min-width: 0;
+}
+
+.cloudinary-url-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.cloudinary-url-control > input:not([type="file"]) {
+  width: 100%;
+  min-width: 0;
+}
+
+.cloudinary-file-input,
+.cloudinary-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.cloudinary-file-input[hidden] {
+  display: none !important;
+}
+
+.cloudinary-upload-button {
+  display: inline-flex;
+  min-height: 2.45rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 0.7rem;
+  border: 1px solid #d5deed;
+  border-radius: 0.55rem;
+  color: #35527c;
+  background: #f7f9fd;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.cloudinary-upload-button:hover:not(:disabled) {
+  border-color: #9bb9ed;
+  color: #215ec7;
+  background: #eef4ff;
+}
+
+.cloudinary-upload-button:focus-visible {
+  outline: 3px solid rgb(55 125 246 / 35%);
+  outline-offset: 2px;
+}
+
+.cloudinary-upload-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.cloudinary-upload-button svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.cloudinary-upload-feedback {
+  display: flex;
+  min-height: 1.15rem;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+}
+
+.cloudinary-upload-feedback.is-error {
+  color: #c33b45;
+}
+
+.cloudinary-upload-feedback svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  color: #29956b;
+}
+
+.cloudinary-upload-spinner {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: cloudinary-upload-spin 700ms linear infinite;
+}
+
+.projects-manager-theme .cloudinary-upload-button,
+.skills-manager-theme .cloudinary-upload-button,
+.contact-admin-theme .cloudinary-upload-button {
+  border-color: rgba(136, 166, 201, 0.24);
+  color: #d6e5f7;
+  background: #102033;
+}
+
+.projects-manager-theme .cloudinary-upload-button:hover:not(:disabled),
+.skills-manager-theme .cloudinary-upload-button:hover:not(:disabled),
+.contact-admin-theme .cloudinary-upload-button:hover:not(:disabled) {
+  border-color: rgba(78, 201, 197, 0.5);
+  color: #9be7e0;
+  background: rgba(17, 83, 91, 0.42);
+}
+
+.projects-manager-theme .cloudinary-upload-feedback,
+.skills-manager-theme .cloudinary-upload-feedback,
+.contact-admin-theme .cloudinary-upload-feedback {
+  color: #91a5bd;
+}
+
+.projects-manager-theme .cloudinary-upload-feedback.is-error,
+.skills-manager-theme .cloudinary-upload-feedback.is-error,
+.contact-admin-theme .cloudinary-upload-feedback.is-error {
+  color: #ff9a9f;
+}
+
+.projects-manager-theme .cloudinary-upload-feedback svg,
+.skills-manager-theme .cloudinary-upload-feedback svg,
+.contact-admin-theme .cloudinary-upload-feedback svg {
+  color: #72d6aa;
+}
+
+@keyframes cloudinary-upload-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 520px) {
+  .cloudinary-url-control {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cloudinary-upload-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloudinary-upload-spinner {
+    animation-duration: 1.5s;
+  }
+}

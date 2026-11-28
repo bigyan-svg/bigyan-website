@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import "@/app/admin/contact/contact-manager.css";
 import AdminWorkspaceSidebar from "@/components/admin/AdminWorkspaceSidebar";
+import CloudinaryUrlField from "@/components/admin/CloudinaryUrlField";
 
 type InquiryStatus = "UNREAD" | "READ" | "ARCHIVED";
 type FeedFilter = "ALL" | InquiryStatus;
@@ -453,7 +454,7 @@ export default function ContactManager() {
                 <article className="ca-workflow-card" key={step.id}>
                   <div className="ca-step-title"><span>{String(index + 1).padStart(2, "0")} /</span><div><Field label="Stage title" value={step.title} onChange={(value) => updateStudio((current) => ({ ...current, workflow: current.workflow.map((item) => item.id === step.id ? { ...item, title: value } : item) }))} /><Field label="Subtitle" value={step.subtitle} onChange={(value) => updateStudio((current) => ({ ...current, workflow: current.workflow.map((item) => item.id === step.id ? { ...item, subtitle: value } : item) }))} /></div></div>
                   <Field label="Stage description" value={step.description} onChange={(value) => updateStudio((current) => ({ ...current, workflow: current.workflow.map((item) => item.id === step.id ? { ...item, description: value } : item) }))} multiline />
-                  <Field label="Optional template URL" value={step.assetUrl} onChange={(value) => updateStudio((current) => ({ ...current, workflow: current.workflow.map((item) => item.id === step.id ? { ...item, assetUrl: value } : item) }))} type="url" placeholder="https://…" />
+                  <CloudinaryUrlField className="ca-field" label="Optional template URL" value={step.assetUrl} onChange={(assetUrl) => updateStudio((current) => ({ ...current, workflow: current.workflow.map((item) => item.id === step.id ? { ...item, assetUrl } : item) }))} kind="document" type="url" placeholder="https://…" />
                   {step.assetUrl && <div className="ca-template-preview"><FileText /><span>Template link configured</span><a href={step.assetUrl} target="_blank" rel="noreferrer" aria-label="Open template URL"><ExternalLink /></a></div>}
                   <div className="ca-card-actions"><button type="button" disabled={index === 0} onClick={() => updateStudio((current) => ({ ...current, workflow: swap(current.workflow, index, index - 1) }))} aria-label="Move stage up"><ArrowUp /></button><button type="button" disabled={index === studio.workflow.length - 1} onClick={() => updateStudio((current) => ({ ...current, workflow: swap(current.workflow, index, index + 1) }))} aria-label="Move stage down"><ArrowDown /></button><button type="button" className="is-danger" onClick={() => updateStudio((current) => ({ ...current, workflow: current.workflow.filter((item) => item.id !== step.id) }))} aria-label={`Remove ${step.title}`}><Trash2 /></button></div>
                 </article>
@@ -487,7 +488,7 @@ export default function ContactManager() {
                     <div className="ca-asset-fields">
                       <Field label="Asset title" value={asset.title} onChange={(value) => updateStudio((current) => ({ ...current, assets: current.assets.map((item) => item.id === asset.id ? { ...item, title: value } : item) }))} />
                       <Field label="File format" value={asset.format} onChange={(value) => updateStudio((current) => ({ ...current, assets: current.assets.map((item) => item.id === asset.id ? { ...item, format: value } : item) }))} />
-                      <Field label="Download URL" value={asset.url} onChange={(value) => updateStudio((current) => ({ ...current, assets: current.assets.map((item) => item.id === asset.id ? { ...item, url: value } : item) }))} type="url" />
+                      <CloudinaryUrlField className="ca-field" label="Download URL" value={asset.url} onChange={(url) => updateStudio((current) => ({ ...current, assets: current.assets.map((item) => item.id === asset.id ? { ...item, url } : item) }))} kind="document" type="url" />
                     </div>
                     <button type="button" className="ca-icon-button is-danger" onClick={() => updateStudio((current) => ({ ...current, assets: current.assets.filter((item) => item.id !== asset.id) }))} aria-label={`Remove ${asset.title || "asset"}`}><Trash2 /></button>
                   </article>

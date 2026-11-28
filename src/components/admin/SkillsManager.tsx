@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import "@/app/admin/skills/skills-manager.css";
 import AdminWorkspaceSidebar from "@/components/admin/AdminWorkspaceSidebar";
+import CloudinaryUrlField from "@/components/admin/CloudinaryUrlField";
 
 interface SkillItem {
   id: string;
@@ -149,7 +150,7 @@ function ResourceFields({
       <span className="sm-resource-icon"><FileText aria-hidden="true" /></span>
       <label className="sm-field"><span>Resource title</span><input value={resource.title} onChange={(event) => onChange({ title: event.target.value })} placeholder="Course certificate or reference" /></label>
       <label className="sm-field"><span>Format</span><input value={resource.format} onChange={(event) => onChange({ format: event.target.value })} placeholder="PDF" /></label>
-      <label className="sm-field"><span>Resource URL</span><input type="url" value={resource.url} onChange={(event) => onChange({ url: event.target.value })} placeholder="https://…" /></label>
+      <CloudinaryUrlField className="sm-field" label="Resource URL" value={resource.url} onChange={(url) => onChange({ url })} kind="document" type="url" />
       <button type="button" className="sm-icon-button is-danger" onClick={onRemove} aria-label={`Remove ${resource.title || "resource"}`}><Trash2 aria-hidden="true" /></button>
     </div>
   );
@@ -471,7 +472,7 @@ export default function SkillsManager() {
                                   <label className="sm-level-select"><span className="sm-sr-only">Skill level</span><select value={item.level} onChange={(event) => updateSkillItem(category.id, item.id, { level: event.target.value })}>{LEVELS.map((level) => <option value={level} key={level}>{level || "Unrated"}</option>)}</select></label>
                                 </div>
                                 <label className="sm-field"><span>Skill name</span><input value={item.name} onChange={(event) => updateSkillItem(category.id, item.id, { name: event.target.value })} placeholder="Skill name" /></label>
-                                <label className="sm-field"><span>Logo URL</span><input type="url" value={item.logoUrl} onChange={(event) => updateSkillItem(category.id, item.id, { logoUrl: event.target.value })} placeholder="Optional image URL" /></label>
+                                <CloudinaryUrlField className="sm-field" label="Logo URL" value={item.logoUrl} onChange={(logoUrl) => updateSkillItem(category.id, item.id, { logoUrl })} kind="image" type="url" placeholder="Optional image URL" />
                                 <label className="sm-field"><span>Short description</span><input value={item.description} onChange={(event) => updateSkillItem(category.id, item.id, { description: event.target.value })} placeholder="Optional, factual context" /></label>
                                 <button type="button" className="sm-skill-remove" onClick={() => { const items = category.items.filter((skill) => skill.id !== item.id); updateCategory(category.id, { items, skills: items.map((skill) => skill.name) }); }}><Trash2 aria-hidden="true" />Remove skill</button>
                               </article>
@@ -489,7 +490,7 @@ export default function SkillsManager() {
                                 onRemove={() => updateCategory(category.id, { attachments: category.attachments.filter((item) => item.id !== resource.id) })}
                               />
                             ))}
-                            <div className="sm-upload-hint"><ImageIcon aria-hidden="true" /><span>Upload files in the <a href="/admin">Media Library</a>, then paste their URLs above.</span></div>
+                            <div className="sm-upload-hint"><ImageIcon aria-hidden="true" /><span>Upload files inline or use the <a href="/admin">Global Media Vault</a>.</span></div>
                           </div>
                         </div>
                       </details>

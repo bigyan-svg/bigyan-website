@@ -1579,8 +1579,8 @@ body:has(.skills-manager-theme) > main#main-content {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
-  .sm-resource-edit .sm-field:nth-of-type(3),
-  .sm-resource-edit .sm-field:nth-of-type(4) {
+  .sm-resource-edit > .sm-field:nth-child(3),
+  .sm-resource-edit > .sm-field:nth-child(4) {
     grid-column: 2 / -1;
   }
 

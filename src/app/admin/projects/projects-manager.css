@@ -1633,11 +1633,11 @@ body:has(.projects-manager-theme) > main#main-content {
   }
 
   .pm-repeat-row > .pm-field:first-of-type,
-  .pm-document-row > .pm-field:first-of-type {
+  .pm-document-row > .pm-field:nth-child(2) {
     grid-column: 1;
   }
 
-  .pm-document-row > .pm-field:nth-of-type(3) {
+  .pm-document-row > .pm-field:nth-child(4) {
     grid-column: 1;
   }
 

@@ -36,6 +36,7 @@ import {
 import NextImage from "next/image";
 import { useRouter } from "next/navigation";
 import AdminWorkspaceSidebar, { type AdminNavItem } from "@/components/admin/AdminWorkspaceSidebar";
+import CloudinaryUrlField, { type UploadedMediaAsset } from "@/components/admin/CloudinaryUrlField";
 import "@/app/admin/dashboard.css";
 
 const CMS_SECTIONS = [
@@ -192,6 +193,10 @@ function toBlogPayload(form: BlogForm) {
   };
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function getActiveSidebarItem(tab: DashboardTab, section: CmsSection): AdminNavItem {
   if (tab !== "content") return tab;
   switch (section) {
@@ -267,6 +272,41 @@ export default function AdminDashboard({
   function selectSection(section: CmsSection) {
     setActiveSection(section);
     if (data) setSectionText(JSON.stringify(data.content[section], null, 2));
+  }
+
+  function getSectionUrl(field: string): string {
+    try {
+      const sectionData: unknown = JSON.parse(sectionText);
+      if (!isRecord(sectionData)) return "";
+      const value = sectionData[field];
+      return typeof value === "string" ? value : "";
+    } catch {
+      return "";
+    }
+  }
+
+  function updateSectionUrl(field: string, value: string) {
+    let sectionData: unknown;
+    try {
+      sectionData = JSON.parse(sectionText);
+    } catch {
+      setError("Correct the section JSON before editing its image URL.");
+      return;
+    }
+    if (!isRecord(sectionData)) {
+      setError("The section JSON must be an object before editing its image URL.");
+      return;
+    }
+
+    setSectionText(JSON.stringify({ ...sectionData, [field]: value }, null, 2));
+    setError("");
+    setMessage("");
+  }
+
+  function trackUploadedMedia(asset: UploadedMediaAsset) {
+    setData((current) => current
+      ? { ...current, media: [asset, ...current.media.filter((item) => item.id !== asset.id)] }
+      : current);
   }
 
   const publishedPosts = data?.blogPosts.filter((post) => post.published).length ?? 0;
@@ -517,6 +557,21 @@ export default function AdminDashboard({
       ? "Dashboard overview"
       : NAV_ITEMS.find((item) => item.id === activeTab)?.label ?? "Dashboard";
   const activeSidebarItem = getActiveSidebarItem(activeTab, activeSection);
+  const sectionImageFields =
+    activeSection === "hero"
+      ? [
+          { key: "portraitUrl", label: "Homepage portrait" },
+          { key: "heroVisualUrl", label: "Homepage hero image" },
+        ]
+      : activeSection === "about"
+        ? [{ key: "spotlightMediaUrl", label: "About section image" }]
+        : [];
+  let canEditSectionImageUrls = false;
+  try {
+    canEditSectionImageUrls = isRecord(JSON.parse(sectionText));
+  } catch {
+    canEditSectionImageUrls = false;
+  }
 
   return (
     <div className="admin-dashboard-theme">
@@ -594,11 +649,31 @@ export default function AdminDashboard({
                   ))}
                 </div>
               </div>
-              <form className="admin-card admin-json-editor" onSubmit={saveSection}>
+              <form className={`admin-card admin-json-editor${sectionImageFields.length ? " has-inline-media" : ""}`} onSubmit={saveSection}>
                 <div className="admin-card-heading">
                   <div><h2>{selectedSection?.label}</h2><p>{selectedSection?.description}</p></div>
                   <span className="admin-edit-badge">JSON EDITOR</span>
                 </div>
+                {sectionImageFields.length > 0 && (
+                  <div className="admin-inline-media-fields">
+                    <p className="admin-field-help">{canEditSectionImageUrls ? "Uploads update this section's draft JSON only. Use Save and publish below to save the change." : "Correct the section JSON before using these upload fields."}</p>
+                    <div>
+                      {sectionImageFields.map((field) => (
+                        <CloudinaryUrlField
+                          key={field.key}
+                          className="admin-field"
+                          label={field.label}
+                          value={getSectionUrl(field.key)}
+                          onChange={(value) => updateSectionUrl(field.key, value)}
+                          kind="image"
+                          placeholder="https://… or /images/file.webp"
+                          disabled={!canEditSectionImageUrls}
+                          onUploaded={trackUploadedMedia}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <label className="admin-field-label" htmlFor="cms-section-json">Section data</label>
                 <textarea
                   id="cms-section-json"

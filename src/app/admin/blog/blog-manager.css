@@ -600,7 +600,7 @@ body:has(.blog-manager-theme) > main#main-content {
     grid-template-columns: 1.5rem minmax(0, 1fr) minmax(5rem, 0.5fr) 2rem;
   }
 
-  .bm-resource-row .bm-field:nth-of-type(3) {
+  .bm-resource-row > .bm-field:nth-child(4) {
     grid-column: 2 / 4;
   }
 }

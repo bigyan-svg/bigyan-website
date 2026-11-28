@@ -20,6 +20,7 @@ import {
 import "@/app/admin/projects/projects-manager.css";
 import Image from "next/image";
 import AdminWorkspaceSidebar from "@/components/admin/AdminWorkspaceSidebar";
+import CloudinaryUrlField from "@/components/admin/CloudinaryUrlField";
 
 interface ProjectStat {
   id: string;
@@ -635,7 +636,7 @@ export default function ProjectsManager() {
                       <TextField label="Your role" value={selectedProject.role} onChange={(role) => updateProject({ role })} placeholder="Full-stack developer" />
                       <TextField label="Duration" value={selectedProject.duration} onChange={(duration) => updateProject({ duration })} placeholder="e.g. 3 months" />
                       <TextField label="Collaboration / lab" value={selectedProject.collaborationLab} onChange={(collaborationLab) => updateProject({ collaborationLab })} placeholder="Team or institution (optional)" />
-                      <TextField label="Cover image URL" value={selectedProject.thumbnailUrl} onChange={(thumbnailUrl) => updateProject({ thumbnailUrl })} placeholder="https://…" type="url" hint="Use an uploaded media URL or a root-relative image path." />
+                      <CloudinaryUrlField className="pm-field" label="Cover image URL" value={selectedProject.thumbnailUrl} onChange={(thumbnailUrl) => updateProject({ thumbnailUrl })} kind="image" placeholder="https://… or /images/cover.webp" hint="You can upload an image or enter a URL." />
                       <TextField label="Live project URL" value={selectedProject.liveUrl ?? ""} onChange={(liveUrl) => updateProject({ liveUrl })} placeholder="https://…" type="url" />
                       <TextField label="GitHub repository URL" value={selectedProject.githubUrl ?? ""} onChange={(githubUrl) => updateProject({ githubUrl })} placeholder="https://github.com/…" type="url" />
                     </div>
@@ -666,11 +667,11 @@ export default function ProjectsManager() {
 
                   <EditorSection number="03" title="Architecture & workflow" description="Document system stages, important components and implementation details.">
                     <div className="pm-form-grid">
-                      <TextField label="Architecture image URL" value={selectedProject.architectureImageUrl} onChange={(architectureImageUrl) => updateProject({ architectureImageUrl })} placeholder="https://…" type="url" />
+                      <CloudinaryUrlField className="pm-field" label="Architecture image URL" value={selectedProject.architectureImageUrl} onChange={(architectureImageUrl) => updateProject({ architectureImageUrl })} kind="image" placeholder="https://… or /images/diagram.png" type="url" />
                       <TextField label="Image alt text" value={selectedProject.architectureAlt} onChange={(architectureAlt) => updateProject({ architectureAlt })} placeholder="Describe the diagram" />
                     </div>
                     <TextField label="Architecture image caption" value={selectedProject.architectureCaption} onChange={(architectureCaption) => updateProject({ architectureCaption })} placeholder="Optional caption" />
-                    <div className="pm-media-note"><ImageIcon aria-hidden="true" /><span>Manage uploads in the <a href="/admin">media library</a>, then paste the asset URL above.</span></div>
+                    <div className="pm-media-note"><ImageIcon aria-hidden="true" /><span>Upload an image here or choose a saved URL from the Global Media Vault.</span></div>
                     <div className="pm-form-grid">
                       <ListField label="Architecture / workflow stages" values={selectedProject.architecture} onChange={(architecture) => updateProject({ architecture })} placeholder={"Planning\nImplementation\nTesting"} />
                       <ListField label="Core components" values={selectedProject.components} onChange={(components) => updateProject({ components })} placeholder={"Frontend application\nAPI and services\nData storage"} />
@@ -682,7 +683,7 @@ export default function ProjectsManager() {
                         <span className="pm-row-index">{String(index + 1).padStart(2, "0")}</span>
                         <TextField label="Document name" value={document.name} onChange={(name) => updateProject({ documents: selectedProject.documents.map((item) => item.id === document.id ? { ...item, name } : item) })} placeholder="Project report" />
                         <TextField label="Format" value={document.format} onChange={(format) => updateProject({ documents: selectedProject.documents.map((item) => item.id === document.id ? { ...item, format } : item) })} placeholder="PDF" />
-                        <TextField label="Document URL" value={document.url} onChange={(url) => updateProject({ documents: selectedProject.documents.map((item) => item.id === document.id ? { ...item, url } : item) })} placeholder="https://…" type="url" />
+                        <CloudinaryUrlField className="pm-field" label="Document URL" value={document.url} onChange={(url) => updateProject({ documents: selectedProject.documents.map((item) => item.id === document.id ? { ...item, url } : item) })} kind="document" placeholder="https://… or /documents/report.pdf" type="url" />
                         <button type="button" className="pm-delete-button" onClick={() => updateProject({ documents: selectedProject.documents.filter((item) => item.id !== document.id) })} aria-label="Remove document"><Trash2 aria-hidden="true" /></button>
                       </div>
                     ))}
@@ -707,7 +708,7 @@ export default function ProjectsManager() {
                         <div className="pm-gallery-preview">{item.imageUrl ? <Image src={item.imageUrl} alt="" width={360} height={240} unoptimized /> : <ImageIcon aria-hidden="true" />}</div>
                         <div className="pm-gallery-fields">
                           <div className="pm-repeat-card-heading"><span>GALLERY IMAGE {String(index + 1).padStart(2, "0")}</span><button type="button" className="pm-delete-button" onClick={() => updateProject({ gallery: selectedProject.gallery.filter((image) => image.id !== item.id) })} aria-label="Remove gallery image"><Trash2 aria-hidden="true" /></button></div>
-                          <TextField label="Image URL" value={item.imageUrl} onChange={(imageUrl) => updateProject({ gallery: selectedProject.gallery.map((image) => image.id === item.id ? { ...image, imageUrl } : image) })} placeholder="https://…" type="url" />
+                          <CloudinaryUrlField className="pm-field" label="Image URL" value={item.imageUrl} onChange={(imageUrl) => updateProject({ gallery: selectedProject.gallery.map((image) => image.id === item.id ? { ...image, imageUrl } : image) })} kind="image" placeholder="https://… or /images/gallery.webp" type="url" />
                           <TextField label="Alt text" value={item.alt} onChange={(alt) => updateProject({ gallery: selectedProject.gallery.map((image) => image.id === item.id ? { ...image, alt } : image) })} placeholder="Describe the image" />
                           <TextField label="Caption" value={item.caption} onChange={(caption) => updateProject({ gallery: selectedProject.gallery.map((image) => image.id === item.id ? { ...image, caption } : image) })} placeholder="Optional caption" />
                         </div>

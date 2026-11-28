@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Image from "next/image";
 import {
   ArrowUpRight,
@@ -15,12 +15,12 @@ import {
   Search,
   ShieldCheck,
   Trash2,
-  Upload,
   X,
 } from "lucide-react";
 import "@/app/admin/skills/skills-manager.css";
 import "@/app/admin/blog/blog-manager.css";
 import AdminWorkspaceSidebar from "@/components/admin/AdminWorkspaceSidebar";
+import CloudinaryUrlField, { type UploadedMediaAsset } from "@/components/admin/CloudinaryUrlField";
 
 interface BlogPost {
   id: string;
@@ -143,17 +143,29 @@ function ResourceEditor({
   resource,
   onChange,
   onRemove,
+  onUploaded,
 }: {
   resource: BlogResource;
   onChange: (patch: Partial<BlogResource>) => void;
   onRemove: () => void;
+  onUploaded: (asset: UploadedMediaAsset) => void;
 }) {
+  function handleUploaded(asset: UploadedMediaAsset) {
+    onUploaded(asset);
+    const patch: Partial<BlogResource> = {};
+    if (!resource.title.trim()) patch.title = asset.originalFilename;
+    if (!resource.format.trim()) {
+      patch.format = asset.format.replace(/^\./, "").toUpperCase() || "FILE";
+    }
+    if (Object.keys(patch).length > 0) onChange(patch);
+  }
+
   return (
     <div className="bm-resource-row">
       <FileText aria-hidden="true" />
       <label className="bm-field"><span>Resource title</span><input value={resource.title} onChange={(event) => onChange({ title: event.target.value })} placeholder="Supplementary file or reference" /></label>
       <label className="bm-field"><span>Format</span><input value={resource.format} onChange={(event) => onChange({ format: event.target.value })} placeholder="PDF" /></label>
-      <label className="bm-field"><span>Resource URL</span><input value={resource.url} onChange={(event) => onChange({ url: event.target.value })} placeholder="https://… or /media/file.pdf" /></label>
+      <CloudinaryUrlField className="bm-field" label="Resource URL" value={resource.url} onChange={(url) => onChange({ url })} onUploaded={handleUploaded} kind="document" />
       <button type="button" className="sm-icon-button is-danger" onClick={onRemove} aria-label={`Remove ${resource.title || "resource"}`}><Trash2 aria-hidden="true" /></button>
     </div>
   );
@@ -167,11 +179,9 @@ export default function BlogManager() {
   const [featuredSelection, setFeaturedSelection] = useState("");
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
-  const [uploadKind, setUploadKind] = useState<"image" | "document">("image");
   const [loading, setLoading] = useState(true);
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [lastSaved, setLastSaved] = useState("");
@@ -228,6 +238,10 @@ export default function BlogManager() {
   function updateForm(patch: Partial<BlogForm>) {
     setForm((current) => ({ ...current, ...patch }));
     setNotice("");
+  }
+
+  function trackUploadedMedia(asset: UploadedMediaAsset) {
+    setMedia((current) => [asset, ...current.filter((item) => item.id !== asset.id)]);
   }
 
   function startNewPost() {
@@ -355,48 +369,6 @@ export default function BlogManager() {
       }
     } finally {
       setSaving(false);
-    }
-  }
-
-  async function uploadMedia(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file || uploading) return;
-    setUploading(true);
-    setError("");
-    setNotice("");
-    const body = new FormData();
-    body.set("file", file);
-    body.set("kind", uploadKind);
-    try {
-      const response = await fetch("/api/admin/media", { method: "POST", body });
-      const result = (await response.json().catch(() => null)) as { ok?: boolean; error?: string; asset?: MediaAsset } | null;
-      if (response.status === 401) {
-        window.location.replace("/admin/login");
-        throw new Error("Your admin session expired. Sign in again to continue.");
-      }
-      if (!response.ok || !result?.ok || !result.asset) throw new Error(result?.error ?? "The media upload failed.");
-      const asset = result.asset;
-      setMedia((current) => [asset, ...current.filter((item) => item.id !== asset.id)]);
-      if (uploadKind === "image") {
-        updateForm({ coverImageUrl: asset.secureUrl });
-        setNotice("Cover artwork uploaded. Save the article to publish it.");
-      } else {
-        const format = asset.format.replace(/^\./, "").toUpperCase() || "FILE";
-        updateForm({
-          attachments: [...form.attachments, {
-            id: createId("article-attachment"),
-            title: asset.originalFilename,
-            format,
-            url: asset.secureUrl,
-          }],
-        });
-        setNotice("Supplementary document uploaded and attached to the article draft.");
-      }
-    } catch (uploadError) {
-      setError(uploadError instanceof Error ? uploadError.message : "The media upload failed.");
-    } finally {
-      setUploading(false);
     }
   }
 
@@ -600,20 +572,15 @@ export default function BlogManager() {
 
                   <div className="bm-assets-layout">
                     <div>
-                      <label className="bm-field"><span>Visual banner / cover artwork URL</span><input value={form.coverImageUrl} onChange={(event) => updateForm({ coverImageUrl: event.target.value })} placeholder="https://… or /media/cover.webp" /></label>
+                      <CloudinaryUrlField className="bm-field" label="Visual banner / cover artwork URL" value={form.coverImageUrl} onChange={(coverImageUrl) => updateForm({ coverImageUrl })} onUploaded={trackUploadedMedia} kind="image" placeholder="https://… or /media/cover.webp" />
                       <label className="bm-field bm-media-picker"><span>Choose an image already in the media library</span><select value={form.coverImageUrl} onChange={(event) => updateForm({ coverImageUrl: event.target.value })}><option value="">Select an uploaded image</option>{media.filter((asset) => asset.resourceType === "image").map((asset) => <option value={asset.secureUrl} key={asset.id}>{asset.originalFilename}</option>)}</select></label>
-                    </div>
-                    <div className="bm-upload-box">
-                      <label className="bm-field"><span>Upload asset</span><select value={uploadKind} onChange={(event) => setUploadKind(event.target.value as "image" | "document")}><option value="image">Cover image</option><option value="document">Supplementary document</option></select></label>
-                      <label className="bm-upload-button"><Upload aria-hidden="true" /><span>{uploading ? "Uploading…" : uploadKind === "image" ? "Upload cover artwork" : "Upload supplementary file"}</span><input type="file" accept={uploadKind === "image" ? "image/jpeg,image/png,image/webp,image/avif" : ".pdf,.doc,.docx,.xlsx,.zip"} onChange={(event) => void uploadMedia(event)} disabled={uploading || saving} /></label>
-                      {media.length === 0 && <small>Uploads are saved to the configured media provider.</small>}
                     </div>
                     {form.coverImageUrl && isValidMediaUrl(form.coverImageUrl) && <div className="bm-cover-preview"><Image src={form.coverImageUrl} alt="Article cover preview" fill sizes="(max-width: 700px) 100vw, 40vw" unoptimized /></div>}
                   </div>
 
                   <div className="bm-attachments">
                     <div className="sm-subsection-heading"><div><h3>Supplementary files</h3><p>Downloads are linked to the article; click counts are not tracked.</p></div><button type="button" className="sm-small-button" onClick={() => updateForm({ attachments: [...form.attachments, { id: createId("article-file"), title: "", format: "PDF", url: "" }] })}><Plus aria-hidden="true" />Add attachment card</button></div>
-                    {form.attachments.map((resource) => <ResourceEditor key={resource.id} resource={resource} onChange={(patch) => updateForm({ attachments: form.attachments.map((item) => item.id === resource.id ? { ...item, ...patch } : item) })} onRemove={() => updateForm({ attachments: form.attachments.filter((item) => item.id !== resource.id) })} />)}
+                    {form.attachments.map((resource) => <ResourceEditor key={resource.id} resource={resource} onChange={(patch) => updateForm({ attachments: form.attachments.map((item) => item.id === resource.id ? { ...item, ...patch } : item) })} onRemove={() => updateForm({ attachments: form.attachments.filter((item) => item.id !== resource.id) })} onUploaded={trackUploadedMedia} />)}
                     {form.attachments.length === 0 && <p className="sm-empty-inline">No article downloads have been added.</p>}
                   </div>
                 </form>
@@ -657,7 +624,7 @@ export default function BlogManager() {
                 <div className="sm-section-title"><span>04 /</span><h2 id="bm-resource-heading">Downloads &amp; Resource Vault Manager</h2></div>
                 <p className="sm-section-description">Add public resources for the blog. Actual download counts are not collected by this CMS.</p>
                 <div className="bm-resource-vault">
-                  {studio.resources.map((resource) => <ResourceEditor key={resource.id} resource={resource} onChange={(patch) => setStudio((current) => ({ ...current, resources: current.resources.map((item) => item.id === resource.id ? { ...item, ...patch } : item) }))} onRemove={() => setStudio((current) => ({ ...current, resources: current.resources.filter((item) => item.id !== resource.id) }))} />)}
+                  {studio.resources.map((resource) => <ResourceEditor key={resource.id} resource={resource} onChange={(patch) => setStudio((current) => ({ ...current, resources: current.resources.map((item) => item.id === resource.id ? { ...item, ...patch } : item) }))} onRemove={() => setStudio((current) => ({ ...current, resources: current.resources.filter((item) => item.id !== resource.id) }))} onUploaded={trackUploadedMedia} />)}
                   <button type="button" className="sm-add-resource-card" onClick={() => setStudio((current) => ({ ...current, resources: [...current.resources, { id: createId("blog-resource"), title: "", format: "PDF", url: "" }] }))}><Plus aria-hidden="true" />Add blog resource</button>
                 </div>
                 <div className="bm-vault-actions"><span>{studio.resources.filter((resource) => resource.title && resource.url).length} resources ready to publish</span><button type="button" className="sm-button sm-button-primary" onClick={() => void saveResources()} disabled={saving}><Save aria-hidden="true" />{saving ? "Saving…" : "Save Resource Vault"}</button></div>
