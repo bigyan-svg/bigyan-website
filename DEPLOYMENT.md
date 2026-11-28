@@ -15,7 +15,7 @@ Set these in the hosting provider's production environment; do not commit them:
 |---|---|---|
 | `DATABASE_URL` | Yes | PostgreSQL connection string |
 | `ADMIN_EMAIL` | Yes | Admin login and contact-notification recipient |
-| `ADMIN_PASSWORD` | Yes | Strong admin password |
+| `ADMIN_PASSWORD` | Yes | Initial admin password until a database password hash is saved |
 | `ADMIN_SESSION_SECRET` | Yes | Long, random signing key for admin sessions |
 | `CLOUDINARY_CLOUD_NAME` | For uploads | Cloudinary cloud |
 | `CLOUDINARY_API_KEY` | For uploads | Cloudinary API key |
@@ -72,6 +72,12 @@ Before any production migration:
 4. Compare the preview with the live schema and have the database owner approve the exact changes before applying anything.
 
 Do not run the baseline against an existing database until its schema and migration history have been confirmed. This project does not apply migrations during build or container startup.
+
+## Admin password settings migration
+
+The admin Settings page stores a bcrypt hash in the new `AdminCredential` table. The migration for this table must be applied only to the dedicated Preview database for the `bigyan-website` project after verifying that Preview uses its own database URL. Do not apply it to `bigyan-website-prod` or the existing `bigyan-sanjyal` project. The migration is not applied automatically during build or deployment.
+
+Until a password hash is saved in Preview, `ADMIN_PASSWORD` remains the initial login password. After the first successful password change, the database hash becomes the login source of truth for that configured admin email.
 
 ## CI and release
 

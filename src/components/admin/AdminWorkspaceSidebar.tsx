@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   LogOut,
   MessageSquareText,
+  Settings,
   Sparkles,
   UserRound,
   Wrench,
@@ -35,7 +36,8 @@ export type AdminNavItem =
   | "blog"
   | "cv"
   | "inbox"
-  | "media";
+  | "media"
+  | "settings";
 
 const NAV_ITEMS: {
   id: AdminNavItem;
@@ -58,6 +60,7 @@ const NAV_ITEMS: {
   { id: "cv", label: "CV Controller", href: "/admin?tab=content&section=cv", icon: FileText },
   { id: "inbox", label: "Inbox & Active Feed", href: "/admin/contact", icon: MessageSquareText },
   { id: "media", label: "Global Media Vault", href: "/admin?tab=media", icon: Image },
+  { id: "settings", label: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
 export default function AdminWorkspaceSidebar({

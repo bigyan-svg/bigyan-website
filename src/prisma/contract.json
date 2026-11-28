@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "AdminCredential": {
+      "model": "AdminCredential",
+      "namespace": "public"
+    },
     "BlogPost": {
       "model": "BlogPost",
       "namespace": "public"
@@ -41,6 +45,37 @@
     "namespaces": {
       "public": {
         "models": {
+          "AdminCredential": {
+            "fields": {
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "passwordHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "email": {
+                  "column": "email"
+                },
+                "passwordHash": {
+                  "column": "passwordHash"
+                }
+              },
+              "namespaceId": "public",
+              "table": "AdminCredential"
+            }
+          },
           "BlogPost": {
             "fields": {
               "category": {
@@ -1107,6 +1142,28 @@
       "public": {
         "entries": {
           "table": {
+            "AdminCredential": {
+              "columns": {
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "passwordHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "email"
+                ]
+              },
+              "uniques": []
+            },
             "BlogPost": {
               "checks": [
                 {
@@ -1933,7 +1990,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "8ff362a79667083497c48066e5f830a74b6b3c4269e3523bedc6025e04b0ba87"
+    "storageHash": "8d44051bf158dd2085c4a34714036212636268fbda2973ae23fe1fb2855098ef"
   },
   "execution": {
     "executionHash": "92a5ce0f11ce3005c0b213cae8b3b1e0ce70cab6ed6cba93d1af9e7b4e03820a",

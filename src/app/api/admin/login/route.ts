@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { setAdminSessionCookie, verifyAdminCredentials } from "@/lib/auth";
+import { setAdminSessionCookie } from "@/lib/auth";
+import { verifyAdminLoginCredentials } from "@/lib/admin-password";
 
 const MAX_FAILED_ATTEMPTS = 5;
 const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
@@ -166,9 +167,7 @@ export async function POST(request: Request) {
 
   // 4. Verify credentials and issue signed HTTP-only session cookie
   try {
-    const isValid = await Promise.resolve(
-      verifyAdminCredentials(email, password)
-    );
+    const isValid = await verifyAdminLoginCredentials(email, password);
 
     if (!isValid) {
       recordFailedAttempt(rateLimitKey);

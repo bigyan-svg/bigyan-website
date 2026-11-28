@@ -127,3 +127,8 @@ model MediaAsset {
 
   @@index([createdAt])
 }
+
+model AdminCredential {
+  email        String @id
+  passwordHash String
+}

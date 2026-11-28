@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'8ff362a79667083497c48066e5f830a74b6b3c4269e3523bedc6025e04b0ba87'>;
+  StorageHashBase<'8d44051bf158dd2085c4a34714036212636268fbda2973ae23fe1fb2855098ef'>;
 export type ExecutionHash =
   ExecutionHashBase<'92a5ce0f11ce3005c0b213cae8b3b1e0ce70cab6ed6cba93d1af9e7b4e03820a'>;
 export type ProfileHash =
@@ -304,6 +304,11 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_AdminCredential = {
+    email: FieldOutputTypes['public']['AdminCredential']['email'];
+    passwordHash: FieldOutputTypes['public']['AdminCredential']['passwordHash'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_BlogPost = {
     category: FieldOutputTypes['public']['BlogPost']['category'];
     content: FieldOutputTypes['public']['BlogPost']['content'];
@@ -422,6 +427,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    AdminCredential: Models.public_AdminCredential;
     BlogPost: Models.public_BlogPost;
     CmsContent: Models.public_CmsContent;
     ContactInquiry: Models.public_ContactInquiry;
@@ -451,6 +457,26 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly AdminCredential: {
+              columns: {
+                readonly email: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly passwordHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['email'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly BlogPost: {
               columns: {
                 readonly category: {
@@ -1178,6 +1204,10 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly AdminCredential: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'AdminCredential';
+    };
     readonly BlogPost: { readonly namespace: 'public' & NamespaceId; readonly model: 'BlogPost' };
     readonly CmsContent: {
       readonly namespace: 'public' & NamespaceId;
@@ -1203,6 +1233,27 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly AdminCredential: {
+            readonly fields: {
+              readonly email: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly passwordHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'AdminCredential';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly email: { readonly column: 'email' };
+                readonly passwordHash: { readonly column: 'passwordHash' };
+              };
+            };
+          };
           readonly BlogPost: {
             readonly fields: {
               readonly category: {
