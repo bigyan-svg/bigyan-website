@@ -1,0 +1,129 @@
+// use prisma-8
+
+model Project {
+  id           String   @id @onCreate(cuid(2))
+  slug         String   @unique
+  title        String
+  category     String
+  year         String
+  role         String
+  featured     Boolean  @default(false)
+  summary      String
+  metric       String
+  problem      Text
+  architecture String[]
+  tags         String[]
+  githubUrl    String?
+  liveUrl      String?
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([featured, sortOrder])
+}
+
+model Skill {
+  id         String   @id @onCreate(cuid(2))
+  name       String
+  domain     String
+  tier       String   @default("Core")
+  experience String
+  context    String
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([domain, sortOrder])
+}
+
+model Experience {
+  id               String   @id @onCreate(cuid(2))
+  role             String
+  organization     String
+  employmentType   String
+  location         String
+  period           String
+  current          Boolean  @default(false)
+  summary          Text
+  impactMetric     String
+  responsibilities String[]
+  stack            String[]
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([sortOrder])
+}
+
+model Education {
+  id          String   @id @onCreate(cuid(2))
+  degree      String
+  field       String
+  institution String
+  period      String
+  honors      String?
+  summary     Text
+  thesisTitle String?
+  thesisFocus String?
+  highlights  String[]
+  coursework  String[]
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([sortOrder])
+}
+
+model BlogPost {
+  id          String   @id @onCreate(cuid(2))
+  slug        String   @unique
+  title       String
+  category    String
+  excerpt     Text
+  content     Text
+  readTime    String
+  featured    Boolean  @default(false)
+  published   Boolean  @default(true)
+  publishedAt String
+  tags        String[]
+  takeaways   String[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([published, featured])
+}
+
+model ContactInquiry {
+  id           String   @id @onCreate(cuid(2))
+  topic        String
+  name         String
+  email        String
+  organization String?
+  subject      String
+  message      Text
+  status       String   @default("UNREAD")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([status, createdAt])
+}
+
+model CmsContent {
+  section   String   @id
+  content   Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+}
+
+model MediaAsset {
+  id               String   @id @onCreate(cuid(2))
+  publicId         String   @unique
+  secureUrl        String
+  originalFilename String
+  resourceType     String
+  format           String
+  bytes            Int
+  createdAt        DateTime @default(now())
+
+  @@index([createdAt])
+}

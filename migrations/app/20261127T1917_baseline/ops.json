@@ -1,0 +1,697 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.BlogPost",
+    "label": "Create table \"BlogPost\"",
+    "summary": "Creates table \"BlogPost\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "BlogPost"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BlogPost\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BlogPost\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"BlogPost\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BlogPost\"",
+        "sql": "CREATE TABLE \"public\".\"BlogPost\" (\n  \"category\" text NOT NULL,\n  \"content\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"excerpt\" text NOT NULL,\n  \"featured\" bool DEFAULT false NOT NULL,\n  \"id\" text NOT NULL,\n  \"published\" bool DEFAULT true NOT NULL,\n  \"publishedAt\" text NOT NULL,\n  \"readTime\" text NOT NULL,\n  \"slug\" text NOT NULL,\n  \"tags\" text[] NOT NULL,\n  \"takeaways\" text[] NOT NULL,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"BlogPost_tags_elem_not_null_aecbe9e2\" CHECK (array_position(\"tags\", NULL) IS NULL),\n  CONSTRAINT \"BlogPost_takeaways_elem_not_null_08f41791\" CHECK (array_position(\"takeaways\", NULL) IS NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BlogPost\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"BlogPost\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"BlogPost\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ContactInquiry",
+    "label": "Create table \"ContactInquiry\"",
+    "summary": "Creates table \"ContactInquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ContactInquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ContactInquiry\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ContactInquiry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ContactInquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ContactInquiry\"",
+        "sql": "CREATE TABLE \"public\".\"ContactInquiry\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"message\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"organization\" text,\n  \"status\" text DEFAULT 'UNREAD' NOT NULL,\n  \"subject\" text NOT NULL,\n  \"topic\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ContactInquiry\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ContactInquiry\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ContactInquiry\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Education",
+    "label": "Create table \"Education\"",
+    "summary": "Creates table \"Education\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Education"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Education\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Education\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Education\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Education\"",
+        "sql": "CREATE TABLE \"public\".\"Education\" (\n  \"coursework\" text[] NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"degree\" text NOT NULL,\n  \"field\" text NOT NULL,\n  \"highlights\" text[] NOT NULL,\n  \"honors\" text,\n  \"id\" text NOT NULL,\n  \"institution\" text NOT NULL,\n  \"period\" text NOT NULL,\n  \"sortOrder\" int4 DEFAULT 0 NOT NULL,\n  \"summary\" text NOT NULL,\n  \"thesisFocus\" text,\n  \"thesisTitle\" text,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Education_coursework_elem_not_null_6ca08998\" CHECK (array_position(\"coursework\", NULL) IS NULL),\n  CONSTRAINT \"Education_highlights_elem_not_null_1a2363a4\" CHECK (array_position(\"highlights\", NULL) IS NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Education\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Education\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Education\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Experience",
+    "label": "Create table \"Experience\"",
+    "summary": "Creates table \"Experience\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Experience"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Experience\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Experience\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Experience\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Experience\"",
+        "sql": "CREATE TABLE \"public\".\"Experience\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"current\" bool DEFAULT false NOT NULL,\n  \"employmentType\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"impactMetric\" text NOT NULL,\n  \"location\" text NOT NULL,\n  \"organization\" text NOT NULL,\n  \"period\" text NOT NULL,\n  \"responsibilities\" text[] NOT NULL,\n  \"role\" text NOT NULL,\n  \"sortOrder\" int4 DEFAULT 0 NOT NULL,\n  \"stack\" text[] NOT NULL,\n  \"summary\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Experience_responsibilities_elem_not_null_1639ba51\" CHECK (array_position(\"responsibilities\", NULL) IS NULL),\n  CONSTRAINT \"Experience_stack_elem_not_null_e2a6c8b5\" CHECK (array_position(\"stack\", NULL) IS NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Experience\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Experience\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Experience\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Project",
+    "label": "Create table \"Project\"",
+    "summary": "Creates table \"Project\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Project"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Project\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Project\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Project\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Project\"",
+        "sql": "CREATE TABLE \"public\".\"Project\" (\n  \"architecture\" text[] NOT NULL,\n  \"category\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"featured\" bool DEFAULT false NOT NULL,\n  \"githubUrl\" text,\n  \"id\" text NOT NULL,\n  \"liveUrl\" text,\n  \"metric\" text NOT NULL,\n  \"problem\" text NOT NULL,\n  \"role\" text NOT NULL,\n  \"slug\" text NOT NULL,\n  \"sortOrder\" int4 DEFAULT 0 NOT NULL,\n  \"summary\" text NOT NULL,\n  \"tags\" text[] NOT NULL,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"year\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Project_architecture_elem_not_null_18d1e6c7\" CHECK (array_position(\"architecture\", NULL) IS NULL),\n  CONSTRAINT \"Project_tags_elem_not_null_aecbe9e2\" CHECK (array_position(\"tags\", NULL) IS NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Project\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Project\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Project\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Skill",
+    "label": "Create table \"Skill\"",
+    "summary": "Creates table \"Skill\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Skill"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Skill\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Skill\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Skill\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Skill\"",
+        "sql": "CREATE TABLE \"public\".\"Skill\" (\n  \"context\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"domain\" text NOT NULL,\n  \"experience\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"sortOrder\" int4 DEFAULT 0 NOT NULL,\n  \"tier\" text DEFAULT 'Core' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Skill\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Skill\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Skill\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.BlogPost.BlogPost_slug_key",
+    "label": "Add unique constraint on \"BlogPost\" (slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "BlogPost_slug_key",
+        "table": "BlogPost"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"BlogPost_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BlogPost_slug_key",
+          "public",
+          "\"public\".\"BlogPost\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"BlogPost_slug_key\" on \"BlogPost\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"BlogPost_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"BlogPost\" ADD CONSTRAINT \"BlogPost_slug_key\" UNIQUE (\"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"BlogPost_slug_key\" exists on (slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "BlogPost_slug_key",
+          "public",
+          "\"public\".\"BlogPost\"",
+          "u",
+          "[\"slug\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Project.Project_slug_key",
+    "label": "Add unique constraint on \"Project\" (slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Project_slug_key",
+        "table": "Project"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Project_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Project_slug_key",
+          "public",
+          "\"public\".\"Project\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Project_slug_key\" on \"Project\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Project_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"Project\" ADD CONSTRAINT \"Project_slug_key\" UNIQUE (\"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Project_slug_key\" exists on (slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Project_slug_key",
+          "public",
+          "\"public\".\"Project\"",
+          "u",
+          "[\"slug\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BlogPost.BlogPost_published_featured_idx_17e2f9aa",
+    "label": "Create index \"BlogPost_published_featured_idx_17e2f9aa\" on \"BlogPost\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BlogPost_published_featured_idx_17e2f9aa",
+        "table": "BlogPost"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BlogPost_published_featured_idx_17e2f9aa\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BlogPost_published_featured_idx_17e2f9aa\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BlogPost_published_featured_idx_17e2f9aa\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BlogPost_published_featured_idx_17e2f9aa\"",
+        "sql": "CREATE INDEX \"BlogPost_published_featured_idx_17e2f9aa\" ON \"public\".\"BlogPost\" (\"published\", \"featured\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BlogPost_published_featured_idx_17e2f9aa\" exists on \"BlogPost\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"BlogPost_published_featured_idx_17e2f9aa\"",
+          "i",
+          "I",
+          "\"public\".\"BlogPost\"",
+          "btree",
+          "[\"published\",\"featured\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ContactInquiry.ContactInquiry_status_createdAt_idx_58610442",
+    "label": "Create index \"ContactInquiry_status_createdAt_idx_58610442\" on \"ContactInquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ContactInquiry_status_createdAt_idx_58610442",
+        "table": "ContactInquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ContactInquiry_status_createdAt_idx_58610442\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ContactInquiry_status_createdAt_idx_58610442\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ContactInquiry_status_createdAt_idx_58610442\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ContactInquiry_status_createdAt_idx_58610442\"",
+        "sql": "CREATE INDEX \"ContactInquiry_status_createdAt_idx_58610442\" ON \"public\".\"ContactInquiry\" (\"status\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ContactInquiry_status_createdAt_idx_58610442\" exists on \"ContactInquiry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ContactInquiry_status_createdAt_idx_58610442\"",
+          "i",
+          "I",
+          "\"public\".\"ContactInquiry\"",
+          "btree",
+          "[\"status\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Education.Education_sortOrder_idx_ebf2eac2",
+    "label": "Create index \"Education_sortOrder_idx_ebf2eac2\" on \"Education\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Education_sortOrder_idx_ebf2eac2",
+        "table": "Education"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Education_sortOrder_idx_ebf2eac2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Education_sortOrder_idx_ebf2eac2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Education_sortOrder_idx_ebf2eac2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Education_sortOrder_idx_ebf2eac2\"",
+        "sql": "CREATE INDEX \"Education_sortOrder_idx_ebf2eac2\" ON \"public\".\"Education\" (\"sortOrder\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Education_sortOrder_idx_ebf2eac2\" exists on \"Education\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Education_sortOrder_idx_ebf2eac2\"",
+          "i",
+          "I",
+          "\"public\".\"Education\"",
+          "btree",
+          "[\"sortOrder\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Experience.Experience_sortOrder_idx_ebf2eac2",
+    "label": "Create index \"Experience_sortOrder_idx_ebf2eac2\" on \"Experience\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Experience_sortOrder_idx_ebf2eac2",
+        "table": "Experience"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Experience_sortOrder_idx_ebf2eac2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Experience_sortOrder_idx_ebf2eac2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Experience_sortOrder_idx_ebf2eac2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Experience_sortOrder_idx_ebf2eac2\"",
+        "sql": "CREATE INDEX \"Experience_sortOrder_idx_ebf2eac2\" ON \"public\".\"Experience\" (\"sortOrder\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Experience_sortOrder_idx_ebf2eac2\" exists on \"Experience\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Experience_sortOrder_idx_ebf2eac2\"",
+          "i",
+          "I",
+          "\"public\".\"Experience\"",
+          "btree",
+          "[\"sortOrder\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Project.Project_featured_sortOrder_idx_988b20a8",
+    "label": "Create index \"Project_featured_sortOrder_idx_988b20a8\" on \"Project\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Project_featured_sortOrder_idx_988b20a8",
+        "table": "Project"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Project_featured_sortOrder_idx_988b20a8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Project_featured_sortOrder_idx_988b20a8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Project_featured_sortOrder_idx_988b20a8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Project_featured_sortOrder_idx_988b20a8\"",
+        "sql": "CREATE INDEX \"Project_featured_sortOrder_idx_988b20a8\" ON \"public\".\"Project\" (\"featured\", \"sortOrder\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Project_featured_sortOrder_idx_988b20a8\" exists on \"Project\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Project_featured_sortOrder_idx_988b20a8\"",
+          "i",
+          "I",
+          "\"public\".\"Project\"",
+          "btree",
+          "[\"featured\",\"sortOrder\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Skill.Skill_domain_sortOrder_idx_6442cbd7",
+    "label": "Create index \"Skill_domain_sortOrder_idx_6442cbd7\" on \"Skill\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Skill_domain_sortOrder_idx_6442cbd7",
+        "table": "Skill"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Skill_domain_sortOrder_idx_6442cbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Skill_domain_sortOrder_idx_6442cbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Skill_domain_sortOrder_idx_6442cbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Skill_domain_sortOrder_idx_6442cbd7\"",
+        "sql": "CREATE INDEX \"Skill_domain_sortOrder_idx_6442cbd7\" ON \"public\".\"Skill\" (\"domain\", \"sortOrder\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Skill_domain_sortOrder_idx_6442cbd7\" exists on \"Skill\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Skill_domain_sortOrder_idx_6442cbd7\"",
+          "i",
+          "I",
+          "\"public\".\"Skill\"",
+          "btree",
+          "[\"domain\",\"sortOrder\"]"
+        ]
+      }
+    ]
+  }
+]

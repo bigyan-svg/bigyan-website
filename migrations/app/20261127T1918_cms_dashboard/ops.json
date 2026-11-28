@@ -1,0 +1,196 @@
+[
+  {
+    "id": "table.CmsContent",
+    "label": "Create table \"CmsContent\"",
+    "summary": "Creates table \"CmsContent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CmsContent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CmsContent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CmsContent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CmsContent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CmsContent\"",
+        "sql": "CREATE TABLE \"public\".\"CmsContent\" (\n  \"content\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"section\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"section\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CmsContent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"CmsContent\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CmsContent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.MediaAsset",
+    "label": "Create table \"MediaAsset\"",
+    "summary": "Creates table \"MediaAsset\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "MediaAsset"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MediaAsset\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MediaAsset\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"MediaAsset\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"MediaAsset\"",
+        "sql": "CREATE TABLE \"public\".\"MediaAsset\" (\n  \"bytes\" int4 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"format\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"originalFilename\" text NOT NULL,\n  \"publicId\" text NOT NULL,\n  \"resourceType\" text NOT NULL,\n  \"secureUrl\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MediaAsset\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"MediaAsset\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"MediaAsset\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.MediaAsset.MediaAsset_publicId_key",
+    "label": "Add unique constraint on \"MediaAsset\" (publicId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "MediaAsset_publicId_key",
+        "table": "MediaAsset"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"MediaAsset_publicId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MediaAsset_publicId_key",
+          "public",
+          "\"public\".\"MediaAsset\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"MediaAsset_publicId_key\" on \"MediaAsset\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"MediaAsset_publicId_key\"",
+        "sql": "ALTER TABLE \"public\".\"MediaAsset\" ADD CONSTRAINT \"MediaAsset_publicId_key\" UNIQUE (\"publicId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"MediaAsset_publicId_key\" exists on (publicId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "MediaAsset_publicId_key",
+          "public",
+          "\"public\".\"MediaAsset\"",
+          "u",
+          "[\"publicId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MediaAsset.MediaAsset_createdAt_idx_9575dbd7",
+    "label": "Create index \"MediaAsset_createdAt_idx_9575dbd7\" on \"MediaAsset\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MediaAsset_createdAt_idx_9575dbd7",
+        "table": "MediaAsset"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MediaAsset_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MediaAsset_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MediaAsset_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MediaAsset_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"MediaAsset_createdAt_idx_9575dbd7\" ON \"public\".\"MediaAsset\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MediaAsset_createdAt_idx_9575dbd7\" exists on \"MediaAsset\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MediaAsset_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"MediaAsset\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  }
+]
