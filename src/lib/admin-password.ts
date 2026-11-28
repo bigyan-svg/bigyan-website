@@ -1,22 +1,40 @@
 import { db } from "@/prisma/db";
 import {
   changeAdminPassword as changeAdminPasswordWithStore,
+  getAdminLoginSessionVersion as sessionVersionWithStore,
   verifyAdminLoginCredentials as verifyWithStore,
   type AdminCredentialStore,
 } from "./admin-password-core";
 
 const credentialStore: AdminCredentialStore = {
-  async findPasswordHash(email) {
+  async findCredential(email) {
     const credential = await db.orm.public.AdminCredential
-      .select("passwordHash")
+      .select("passwordHash", "sessionVersion")
       .where({ email })
       .first();
-    return credential?.passwordHash ?? null;
+    return credential;
   },
   async savePasswordHash(email, passwordHash) {
-    await db.orm.public.AdminCredential.select("email").upsert({
-      create: { email, passwordHash },
-      update: { passwordHash },
+    await db.transaction(async (transaction) => {
+      const credential = await transaction.orm.public.AdminCredential
+        .select("sessionVersion")
+        .where({ email })
+        .forUpdate()
+        .first();
+
+      if (credential) {
+        await transaction.orm.public.AdminCredential.where({ email }).update({
+          passwordHash,
+          sessionVersion: credential.sessionVersion + 1,
+        });
+        return;
+      }
+
+      await transaction.orm.public.AdminCredential.create({
+        email,
+        passwordHash,
+        sessionVersion: 1,
+      });
     });
   },
 };
@@ -26,6 +44,13 @@ export function verifyAdminLoginCredentials(
   password: string
 ): Promise<boolean> {
   return verifyWithStore(email, password, credentialStore);
+}
+
+export function getAdminLoginSessionVersion(
+  email: string,
+  password: string
+): Promise<number | null> {
+  return sessionVersionWithStore(email, password, credentialStore);
 }
 
 export function changeConfiguredAdminPassword(

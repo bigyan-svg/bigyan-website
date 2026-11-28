@@ -31,9 +31,9 @@ export function verifyAdminCredentials(email: string, password: string): boolean
   );
 }
 
-export function createSessionToken(email: string): string {
+export function createSessionToken(email: string, sessionVersion = 0): string {
   const payload = Buffer.from(
-    JSON.stringify({ email, exp: Date.now() + ADMIN_SESSION_TTL_MS })
+    JSON.stringify({ email, exp: Date.now() + ADMIN_SESSION_TTL_MS, sessionVersion })
   ).toString("base64url");
 
   const signature = crypto
@@ -46,7 +46,7 @@ export function createSessionToken(email: string): string {
 
 export function verifySessionToken(
   token: string | undefined
-): { email: string } | null {
+): { email: string; sessionVersion: number } | null {
   if (!token) return null;
 
   const parts = token.split(".");
@@ -63,13 +63,18 @@ export function verifySessionToken(
   try {
     const decoded = JSON.parse(
       Buffer.from(payload, "base64url").toString("utf8")
-    ) as { email?: string; exp?: number };
+    ) as { email?: string; exp?: number; sessionVersion?: number };
 
     if (!decoded.email || !decoded.exp || Date.now() > decoded.exp) {
       return null;
     }
 
-    return { email: decoded.email };
+    const sessionVersion = decoded.sessionVersion ?? 0;
+    if (!Number.isSafeInteger(sessionVersion) || sessionVersion < 0) {
+      return null;
+    }
+
+    return { email: decoded.email, sessionVersion };
   } catch {
     return null;
   }

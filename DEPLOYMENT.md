@@ -62,7 +62,7 @@ Use separate database credentials for Preview and Production if Preview deployme
 
 ## Database migration safety
 
-The repository has two app migrations: `20261127T1917_baseline` creates the core portfolio tables, and `20261127T1918_cms_dashboard` adds `CmsContent` and `MediaAsset`. The baseline may conflict with an existing database whose tables were created outside this migration history.
+The original app migrations are `20261127T1917_baseline`, which creates the core portfolio tables, and `20261127T1918_cms_dashboard`, which adds `CmsContent` and `MediaAsset`. Later migrations add admin credentials and password recovery. The baseline may conflict with an existing database whose tables were created outside this migration history.
 
 Before any production migration:
 
@@ -75,9 +75,22 @@ Do not run the baseline against an existing database until its schema and migrat
 
 ## Admin password settings migration
 
-The admin Settings page stores a bcrypt hash in the new `AdminCredential` table. The migration for this table must be applied only to the dedicated Preview database for the `bigyan-website` project after verifying that Preview uses its own database URL. Do not apply it to `bigyan-website-prod` or the existing `bigyan-sanjyal` project. The migration is not applied automatically during build or deployment.
+The admin Settings page stores a bcrypt hash in the `AdminCredential` table. The migration for this table must be applied only to the dedicated Preview database for the `bigyan-website` project after verifying that Preview uses its own database URL. Do not apply it to `bigyan-website-prod` or the existing `bigyan-sanjyal` project. The migration is not applied automatically during build or deployment.
 
 Until a password hash is saved in Preview, `ADMIN_PASSWORD` remains the initial login password. After the first successful password change, the database hash becomes the login source of truth for that configured admin email.
+
+## Admin password recovery — Preview only
+
+Password recovery reuses the project's existing Resend email provider; Gmail SMTP and Nodemailer are not used. Configure these values under the `bigyan-website` Vercel project's **Settings → Environment Variables**, selecting **Preview** only:
+
+- `RESEND_API_KEY` — existing Resend API key.
+- `CONTACT_FROM_EMAIL` — existing sender address verified with Resend.
+- `ADMIN_RECOVERY_EMAIL` — the fixed mailbox controlled by the administrator that receives reset codes.
+- `ADMIN_EMAIL` and `ADMIN_SESSION_SECRET` — existing server-side admin settings required by recovery.
+
+Never paste credentials into chat or commit them. Do not change any Production environment variables. The request interface has no recipient field; codes are sent only to `ADMIN_RECOVERY_EMAIL`.
+
+The additive migration `20261128T1413_admin_email_otp_recovery` creates recovery state and adds `sessionVersion` to `AdminCredential`. It must be reviewed and applied only to the confirmed Preview database using its direct connection string. It has not been applied by this implementation, and builds do not run it automatically.
 
 ## CI and release
 

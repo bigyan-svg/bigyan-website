@@ -38,7 +38,10 @@ test("signed sessions reject malformed, tampered, and expired tokens", (t) => {
 
   const token = createSessionToken("admin@example.com");
   const [payload, signature] = token.split(".");
-  assert.deepEqual(verifySessionToken(token), { email: "admin@example.com" });
+  assert.deepEqual(verifySessionToken(token), {
+    email: "admin@example.com",
+    sessionVersion: 0,
+  });
   assert.equal(verifySessionToken("not-a-token"), null);
   assert.equal(verifySessionToken(`${payload}x.${signature}`), null);
 
@@ -51,4 +54,29 @@ test("signed sessions reject malformed, tampered, and expired tokens", (t) => {
   ).update(expiredPayload).digest("base64url");
   const expiringToken = `${expiredPayload}.${expiredSignature}`;
   assert.equal(verifySessionToken(expiringToken), null);
+});
+
+test("session tokens preserve a credential version and reject invalid versions", (t) => {
+  stubEnvironment(t, {
+    ADMIN_SESSION_SECRET: "test-only-session-secret",
+  });
+
+  const token = createSessionToken("admin@example.com", 3);
+  assert.deepEqual(verifySessionToken(token), {
+    email: "admin@example.com",
+    sessionVersion: 3,
+  });
+
+  const invalidPayload = Buffer.from(
+    JSON.stringify({
+      email: "admin@example.com",
+      exp: Date.now() + 60_000,
+      sessionVersion: -1,
+    })
+  ).toString("base64url");
+  const invalidSignature = createHmac(
+    "sha256",
+    process.env.ADMIN_SESSION_SECRET
+  ).update(invalidPayload).digest("base64url");
+  assert.equal(verifySessionToken(`${invalidPayload}.${invalidSignature}`), null);
 });

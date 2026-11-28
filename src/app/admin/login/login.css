@@ -361,6 +361,25 @@ body:has(.admin-login-theme) > main#main-content {
   text-align: center;
 }
 
+.admin-login-forgot {
+  justify-self: end;
+  color: #5eead4;
+  font-size: 0.74rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.admin-login-forgot:hover {
+  color: #a7f3d0;
+  text-decoration: underline;
+}
+
+.admin-login-forgot:focus-visible {
+  border-radius: 0.25rem;
+  outline: 2px solid #5eead4;
+  outline-offset: 3px;
+}
+
 .admin-login-card-footer {
   display: flex;
   align-items: flex-start;
@@ -462,6 +481,88 @@ body:has(.admin-login-theme) > main#main-content {
 
 .admin-login-page-footer a:hover {
   color: #ccfbf1;
+}
+
+.admin-recovery-progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-bottom: 1.15rem;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-recovery-progress li {
+  padding: 0.5rem 0.25rem;
+  border-bottom: 2px solid rgb(148 163 184 / 22%);
+  color: #718397;
+  font-size: 0.62rem;
+  text-align: center;
+}
+
+.admin-recovery-progress li[aria-current="step"] {
+  border-color: #5eead4;
+  color: #a7f3d0;
+}
+
+.admin-recovery-info {
+  margin-bottom: 1rem;
+  padding: 0.8rem;
+  border: 1px solid rgb(94 234 212 / 17%);
+  border-radius: 0.6rem;
+  color: #b7c8d2;
+  background: rgb(20 184 166 / 6%);
+  font-size: 0.75rem;
+  line-height: 1.55;
+}
+
+.admin-recovery-message {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgb(94 234 212 / 25%);
+  border-radius: 0.6rem;
+  color: #a7f3d0;
+  background: rgb(20 184 166 / 8%);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.admin-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.admin-recovery-actions .admin-login-back-button {
+  margin-top: 0.55rem;
+}
+
+.admin-recovery-secondary {
+  min-height: 2.5rem;
+  padding: 0.5rem;
+  border: 0;
+  color: #8bded4;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.admin-recovery-secondary:hover:not(:disabled) {
+  color: #d1fae5;
+  text-decoration: underline;
+}
+
+.admin-recovery-secondary:focus-visible {
+  border-radius: 0.35rem;
+  outline: 2px solid #5eead4;
+  outline-offset: 2px;
+}
+
+.admin-recovery-secondary:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 
 @keyframes admin-login-spin {

@@ -180,6 +180,10 @@ export default function AdminLoginPage() {
                     </div>
                   </div>
 
+                  <Link href="/admin/forgot-password" className="admin-login-forgot">
+                    Forgot password?
+                  </Link>
+
                   {error && (
                     <p
                       id="admin-login-error"

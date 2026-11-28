@@ -129,6 +129,19 @@ model MediaAsset {
 }
 
 model AdminCredential {
-  email        String @id
-  passwordHash String
+  email          String @id
+  passwordHash   String
+  sessionVersion Int    @default(0)
+}
+
+model AdminRecovery {
+  email                   String   @id
+  otpHash                 String?
+  otpExpiresAt            DateTime?
+  otpAttempts             Int      @default(0)
+  requestCount            Int      @default(0)
+  requestWindowStartedAt  DateTime @default(now())
+  lastRequestedAt         DateTime?
+  resetTokenHash          String?
+  resetExpiresAt          DateTime?
 }

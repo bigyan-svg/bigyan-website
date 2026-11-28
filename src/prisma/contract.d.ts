@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'8d44051bf158dd2085c4a34714036212636268fbda2973ae23fe1fb2855098ef'>;
+  StorageHashBase<'62d2202fd8b244d905e76262ab33ac2d504d0b91b8f9877f07c215e63d6e1a12'>;
 export type ExecutionHash =
   ExecutionHashBase<'92a5ce0f11ce3005c0b213cae8b3b1e0ce70cab6ed6cba93d1af9e7b4e03820a'>;
 export type ProfileHash =
@@ -307,6 +307,19 @@ export namespace Models {
   export type public_AdminCredential = {
     email: FieldOutputTypes['public']['AdminCredential']['email'];
     passwordHash: FieldOutputTypes['public']['AdminCredential']['passwordHash'];
+    sessionVersion: FieldOutputTypes['public']['AdminCredential']['sessionVersion'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_AdminRecovery = {
+    email: FieldOutputTypes['public']['AdminRecovery']['email'];
+    lastRequestedAt: FieldOutputTypes['public']['AdminRecovery']['lastRequestedAt'];
+    otpAttempts: FieldOutputTypes['public']['AdminRecovery']['otpAttempts'];
+    otpExpiresAt: FieldOutputTypes['public']['AdminRecovery']['otpExpiresAt'];
+    otpHash: FieldOutputTypes['public']['AdminRecovery']['otpHash'];
+    requestCount: FieldOutputTypes['public']['AdminRecovery']['requestCount'];
+    requestWindowStartedAt: FieldOutputTypes['public']['AdminRecovery']['requestWindowStartedAt'];
+    resetExpiresAt: FieldOutputTypes['public']['AdminRecovery']['resetExpiresAt'];
+    resetTokenHash: FieldOutputTypes['public']['AdminRecovery']['resetTokenHash'];
     readonly [RelationKeys]?: never;
   };
   export type public_BlogPost = {
@@ -428,6 +441,7 @@ export namespace Models {
 export declare const models: {
   public: {
     AdminCredential: Models.public_AdminCredential;
+    AdminRecovery: Models.public_AdminRecovery;
     BlogPost: Models.public_BlogPost;
     CmsContent: Models.public_CmsContent;
     ContactInquiry: Models.public_ContactInquiry;
@@ -469,6 +483,91 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sessionVersion: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['email'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly AdminRecovery: {
+              columns: {
+                readonly email: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly lastRequestedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly otpAttempts: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly otpExpiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly otpHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly requestCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly requestWindowStartedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly resetExpiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly resetTokenHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
               };
@@ -1208,6 +1307,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'AdminCredential';
     };
+    readonly AdminRecovery: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'AdminRecovery';
+    };
     readonly BlogPost: { readonly namespace: 'public' & NamespaceId; readonly model: 'BlogPost' };
     readonly CmsContent: {
       readonly namespace: 'public' & NamespaceId;
@@ -1243,6 +1346,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly sessionVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
             };
             readonly relations: Record<string, never>;
             readonly storage: {
@@ -1251,6 +1358,79 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly email: { readonly column: 'email' };
                 readonly passwordHash: { readonly column: 'passwordHash' };
+                readonly sessionVersion: { readonly column: 'sessionVersion' };
+              };
+            };
+          };
+          readonly AdminRecovery: {
+            readonly fields: {
+              readonly email: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly lastRequestedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly otpAttempts: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly otpExpiresAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly otpHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly requestCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly requestWindowStartedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly resetExpiresAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly resetTokenHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'AdminRecovery';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly email: { readonly column: 'email' };
+                readonly lastRequestedAt: { readonly column: 'lastRequestedAt' };
+                readonly otpAttempts: { readonly column: 'otpAttempts' };
+                readonly otpExpiresAt: { readonly column: 'otpExpiresAt' };
+                readonly otpHash: { readonly column: 'otpHash' };
+                readonly requestCount: { readonly column: 'requestCount' };
+                readonly requestWindowStartedAt: { readonly column: 'requestWindowStartedAt' };
+                readonly resetExpiresAt: { readonly column: 'resetExpiresAt' };
+                readonly resetTokenHash: { readonly column: 'resetTokenHash' };
               };
             };
           };

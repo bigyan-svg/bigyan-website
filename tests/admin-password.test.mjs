@@ -3,9 +3,14 @@ import { test } from "node:test";
 import bcrypt from "bcryptjs";
 import {
   changeAdminPassword,
+  getAdminLoginSessionVersion,
   verifyAdminLoginCredentials,
 } from "../src/lib/admin-password-core.ts";
 import { passwordChangeSchema } from "../src/lib/admin-password-policy.ts";
+import {
+  createSessionToken,
+  verifySessionToken,
+} from "../src/lib/admin-credentials.ts";
 
 function stubEnvironment(t, values) {
   const previous = new Map(
@@ -20,18 +25,25 @@ function stubEnvironment(t, values) {
   });
 }
 
-function createCredentialStore(initialHash = null) {
+function createCredentialStore(initialHash = null, initialSessionVersion = 0) {
   let passwordHash = initialHash;
+  let sessionVersion = initialSessionVersion;
 
   return {
-    async findPasswordHash() {
-      return passwordHash;
+    async findCredential() {
+      return passwordHash
+        ? { passwordHash, sessionVersion }
+        : null;
     },
     async savePasswordHash(_email, nextHash) {
       passwordHash = nextHash;
+      sessionVersion += 1;
     },
     get passwordHash() {
       return passwordHash;
+    },
+    get sessionVersion() {
+      return sessionVersion;
     },
   };
 }
@@ -83,9 +95,13 @@ test("password change verifies the bootstrap password and persists only a bcrypt
   stubEnvironment(t, {
     ADMIN_EMAIL: "admin@example.com",
     ADMIN_PASSWORD: "bootstrap-password",
+    ADMIN_SESSION_SECRET: "test-only-session-secret",
   });
   const store = createCredentialStore();
   const nextPassword = "A strong new passphrase 2026!";
+  const existingSession = verifySessionToken(
+    createSessionToken("admin@example.com", store.sessionVersion)
+  );
 
   assert.equal(
     await changeAdminPassword("wrong-password", nextPassword, store),
@@ -96,8 +112,14 @@ test("password change verifies the bootstrap password and persists only a bcrypt
     await changeAdminPassword("bootstrap-password", nextPassword, store),
     true
   );
+  assert.equal(store.sessionVersion, 1);
+  assert.notEqual(existingSession.sessionVersion, store.sessionVersion);
   assert.match(store.passwordHash, /^\$2[aby]\$12\$/);
   assert.notEqual(store.passwordHash, nextPassword);
+  assert.equal(
+    await getAdminLoginSessionVersion("admin@example.com", nextPassword, store),
+    1
+  );
   assert.equal(
     await verifyAdminLoginCredentials("admin@example.com", nextPassword, store),
     true

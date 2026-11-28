@@ -37,6 +37,26 @@ function isAllowedOrigin(request: Request): boolean {
   }
 }
 
+export function isSameOriginRequest(request: Request): boolean {
+  return request.headers.has("origin") && isAllowedOrigin(request);
+}
+
+export function validateSameOriginRequest(request: Request): NextResponse | null {
+  if (!isSameOriginRequest(request)) {
+    return noStoreJson({ ok: false, error: "Invalid request origin." }, { status: 403 });
+  }
+
+  const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
+  if (!contentType.startsWith("application/json")) {
+    return noStoreJson(
+      { ok: false, error: "Requests must use JSON." },
+      { status: 415 }
+    );
+  }
+
+  return null;
+}
+
 export async function authorizeAdminRequest(
   request: Request,
   requireSameOrigin = false
