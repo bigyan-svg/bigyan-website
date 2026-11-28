@@ -35,9 +35,23 @@ export interface AdminRecoveryStore {
   ): Promise<boolean>;
 }
 
-export class AdminRecoveryConfigurationError extends Error {}
+export class AdminRecoveryConfigurationError extends Error {
+  readonly code = "ADMIN_RECOVERY_CONFIGURATION";
 
-export class AdminRecoveryDeliveryError extends Error {}
+  constructor(message: string) {
+    super(message);
+    this.name = "AdminRecoveryConfigurationError";
+  }
+}
+
+export class AdminRecoveryDeliveryError extends Error {
+  readonly code = "ADMIN_RECOVERY_DELIVERY";
+
+  constructor(message: string) {
+    super(message);
+    this.name = "AdminRecoveryDeliveryError";
+  }
+}
 
 function getRecoveryIdentity(): { email: string; secret: string } {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();

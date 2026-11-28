@@ -5,6 +5,7 @@ import {
 } from "@/lib/admin-recovery";
 import { noStoreJson, readJsonBody, validateSameOriginRequest } from "@/lib/admin-api";
 import { recoveryRequestSchema } from "@/lib/admin-recovery-policy";
+import { getSafeErrorDiagnostic } from "@/lib/admin-recovery-diagnostics";
 
 const MAX_REQUEST_BYTES = 512;
 const GENERIC_MESSAGE =
@@ -40,20 +41,30 @@ export async function POST(request: Request) {
     return noStoreJson({ ok: true, message: GENERIC_MESSAGE }, { status: 202 });
   } catch (error) {
     if (error instanceof AdminRecoveryConfigurationError) {
+      console.error(
+        "[admin/password-recovery/request] Recovery configuration failed.",
+        getSafeErrorDiagnostic(error)
+      );
       return noStoreJson(
         { ok: false, error: "Password recovery is not available right now." },
         { status: 503 }
       );
     }
     if (error instanceof AdminRecoveryDeliveryError) {
-      console.error("[admin/password-recovery/request] Email delivery failed.");
+      console.error(
+        "[admin/password-recovery/request] Email delivery failed.",
+        getSafeErrorDiagnostic(error)
+      );
       return noStoreJson(
         { ok: false, error: "The verification email could not be sent. Please try again later." },
         { status: 502 }
       );
     }
 
-    console.error("[admin/password-recovery/request] Recovery request failed.");
+    console.error(
+      "[admin/password-recovery/request] Recovery request failed.",
+      getSafeErrorDiagnostic(error)
+    );
     return noStoreJson(
       { ok: false, error: "Password recovery could not be started. Please try again." },
       { status: 500 }

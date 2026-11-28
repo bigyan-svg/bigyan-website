@@ -8,6 +8,7 @@ import {
   resolveAdminRecoveryEmailConfig,
   sendAdminRecoveryEmail,
 } from "./contact-notification-core";
+import { isValidRecoveryDatabaseUrl } from "./admin-recovery-diagnostics";
 import { adminRecoveryStore } from "./admin-recovery-store";
 
 export {
@@ -19,6 +20,12 @@ export {
 export async function requestAdminPasswordRecoveryCode(): Promise<
   { sent: true } | { sent: false; retryAfterSeconds: number }
 > {
+  if (!isValidRecoveryDatabaseUrl(process.env.DATABASE_URL)) {
+    throw new AdminRecoveryConfigurationError(
+      "Password recovery database is not configured."
+    );
+  }
+
   let emailConfig;
   try {
     emailConfig = resolveAdminRecoveryEmailConfig(process.env);
