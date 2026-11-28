@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ChevronRight, KeyRound, ShieldCheck } from "lucide-react";
+import { ChevronRight, Eye, EyeOff, KeyRound, ShieldCheck } from "lucide-react";
 import AdminWorkspaceSidebar from "@/components/admin/AdminWorkspaceSidebar";
 import "@/app/admin/dashboard.css";
 
@@ -15,6 +15,11 @@ export default function AdminSettings() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordVisibility, setPasswordVisibility] = useState({
+    current: false,
+    new: false,
+    confirm: false,
+  });
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -39,6 +44,7 @@ export default function AdminSettings() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
+      setPasswordVisibility({ current: false, new: false, confirm: false });
       setMessage(result.message ?? "Password changed successfully.");
     } catch (requestError) {
       setError(
@@ -90,44 +96,116 @@ export default function AdminSettings() {
 
               <form className="admin-stack" onSubmit={changePassword}>
                 <div className="admin-form-grid">
-                  <label className="admin-field admin-field-wide">
-                    <span>Current password</span>
-                    <input
-                      type="password"
-                      name="currentPassword"
-                      autoComplete="current-password"
-                      required
-                      maxLength={256}
-                      value={currentPassword}
-                      onChange={(event) => setCurrentPassword(event.target.value)}
-                    />
-                  </label>
-                  <label className="admin-field">
-                    <span>New password</span>
-                    <input
-                      type="password"
-                      name="newPassword"
-                      autoComplete="new-password"
-                      required
-                      minLength={12}
-                      maxLength={72}
-                      value={newPassword}
-                      onChange={(event) => setNewPassword(event.target.value)}
-                      aria-describedby="admin-password-guidance"
-                    />
-                  </label>
-                  <label className="admin-field">
-                    <span>Confirm new password</span>
-                    <input
-                      type="password"
-                      name="confirmPassword"
-                      autoComplete="new-password"
-                      required
-                      maxLength={256}
-                      value={confirmPassword}
-                      onChange={(event) => setConfirmPassword(event.target.value)}
-                    />
-                  </label>
+                  <div className="admin-field admin-field-wide">
+                    <label className="admin-field-label" htmlFor="admin-current-password">
+                      Current password
+                    </label>
+                    <div className="admin-password-input-wrap">
+                      <input
+                        id="admin-current-password"
+                        type={passwordVisibility.current ? "text" : "password"}
+                        name="currentPassword"
+                        autoComplete="current-password"
+                        required
+                        maxLength={256}
+                        value={currentPassword}
+                        onChange={(event) => setCurrentPassword(event.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="admin-password-visibility-toggle"
+                        aria-label={`${passwordVisibility.current ? "Hide" : "Show"} current password`}
+                        aria-pressed={passwordVisibility.current}
+                        aria-controls="admin-current-password"
+                        onClick={() =>
+                          setPasswordVisibility((visible) => ({
+                            ...visible,
+                            current: !visible.current,
+                          }))
+                        }
+                      >
+                        {passwordVisibility.current ? (
+                          <EyeOff aria-hidden="true" />
+                        ) : (
+                          <Eye aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="admin-field">
+                    <label className="admin-field-label" htmlFor="admin-new-password">
+                      New password
+                    </label>
+                    <div className="admin-password-input-wrap">
+                      <input
+                        id="admin-new-password"
+                        type={passwordVisibility.new ? "text" : "password"}
+                        name="newPassword"
+                        autoComplete="new-password"
+                        required
+                        minLength={12}
+                        maxLength={72}
+                        value={newPassword}
+                        onChange={(event) => setNewPassword(event.target.value)}
+                        aria-describedby="admin-password-guidance"
+                      />
+                      <button
+                        type="button"
+                        className="admin-password-visibility-toggle"
+                        aria-label={`${passwordVisibility.new ? "Hide" : "Show"} new password`}
+                        aria-pressed={passwordVisibility.new}
+                        aria-controls="admin-new-password"
+                        onClick={() =>
+                          setPasswordVisibility((visible) => ({
+                            ...visible,
+                            new: !visible.new,
+                          }))
+                        }
+                      >
+                        {passwordVisibility.new ? (
+                          <EyeOff aria-hidden="true" />
+                        ) : (
+                          <Eye aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="admin-field">
+                    <label className="admin-field-label" htmlFor="admin-confirm-password">
+                      Confirm new password
+                    </label>
+                    <div className="admin-password-input-wrap">
+                      <input
+                        id="admin-confirm-password"
+                        type={passwordVisibility.confirm ? "text" : "password"}
+                        name="confirmPassword"
+                        autoComplete="new-password"
+                        required
+                        maxLength={256}
+                        value={confirmPassword}
+                        onChange={(event) => setConfirmPassword(event.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="admin-password-visibility-toggle"
+                        aria-label={`${passwordVisibility.confirm ? "Hide" : "Show"} confirmation password`}
+                        aria-pressed={passwordVisibility.confirm}
+                        aria-controls="admin-confirm-password"
+                        onClick={() =>
+                          setPasswordVisibility((visible) => ({
+                            ...visible,
+                            confirm: !visible.confirm,
+                          }))
+                        }
+                      >
+                        {passwordVisibility.confirm ? (
+                          <EyeOff aria-hidden="true" />
+                        ) : (
+                          <Eye aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
                 <p className="admin-field-help" id="admin-password-guidance">

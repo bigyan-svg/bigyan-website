@@ -1153,6 +1153,45 @@ body:has(.admin-dashboard-theme) > main#main-content {
   box-shadow: 0 0 0 3px rgb(55 125 246 / 9%);
 }
 
+.admin-password-input-wrap {
+  position: relative;
+}
+
+.admin-password-input-wrap input {
+  padding-right: 2.8rem;
+}
+
+.admin-password-visibility-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 0.4rem;
+  color: #8190a4;
+  background: transparent;
+  cursor: pointer;
+}
+
+.admin-password-visibility-toggle:hover {
+  color: #53d8ce;
+  background: rgb(69 214 207 / 8%);
+}
+
+.admin-password-visibility-toggle:focus-visible {
+  outline: 2px solid #45d6cf;
+  outline-offset: 1px;
+}
+
+.admin-password-visibility-toggle svg {
+  width: 1rem;
+  height: 1rem;
+}
+
 .admin-file-picker {
   position: relative;
   display: flex;
