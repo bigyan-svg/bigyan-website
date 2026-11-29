@@ -8,6 +8,8 @@ import {
   LinkedInIcon,
 } from "@/components/ui/BrandIcons";
 import { PROFILE } from "@/lib/profile";
+import { usePathname } from "next/navigation";
+import { handlePublicSamePageNavigation } from "@/lib/public-navigation";
 
 interface NavItem {
   readonly label: string;
@@ -51,6 +53,7 @@ export function Footer({
   showAdminLink = true,
   cvHref = "/cv/download",
 }: FooterProps = {}) {
+  const pathname = usePathname();
   const [currentYear, setCurrentYear] = useState<number | null>(null);
 
   useEffect(() => {
@@ -86,6 +89,9 @@ export function Footer({
           <div className="lg:col-span-5">
             <Link
               href="/"
+              onClick={(event) =>
+                handlePublicSamePageNavigation(event, pathname, "/")
+              }
               className="group inline-flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-600"
             >
               <span
@@ -119,6 +125,9 @@ export function Footer({
               </Link>
               <Link
                 href="/cv"
+                onClick={(event) =>
+                  handlePublicSamePageNavigation(event, pathname, "/cv")
+                }
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-sky-300 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
               >
                 <Eye aria-hidden="true" className="h-3.5 w-3.5" />
@@ -153,6 +162,9 @@ export function Footer({
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    onClick={(event) =>
+                      handlePublicSamePageNavigation(event, pathname, item.href)
+                    }
                     className="inline-block rounded-md transition-colors hover:text-sky-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
                   >
                     {item.label}

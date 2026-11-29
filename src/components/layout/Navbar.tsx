@@ -6,6 +6,10 @@ import { usePathname } from "next/navigation";
 import { Download, Eye, Menu, X } from "lucide-react";
 import { PROFILE } from "@/lib/profile";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import {
+  handlePublicSamePageNavigation,
+  initializePublicSamePageReload,
+} from "@/lib/public-navigation";
 
 interface NavItem {
   readonly label: string;
@@ -51,6 +55,10 @@ export function Navbar({
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
+
+  useEffect(() => {
+    return initializePublicSamePageReload();
+  }, []);
 
   // Close drawer automatically on any route change (including browser back/forward)
   if (pathname !== prevPathname) {
@@ -113,7 +121,10 @@ export function Navbar({
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <Link
             href="/"
-            onClick={closeMobileMenu}
+            onClick={(event) => {
+              closeMobileMenu();
+              handlePublicSamePageNavigation(event, pathname, "/");
+            }}
             className="group inline-flex shrink-0 items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-600"
           >
             <span
@@ -136,6 +147,9 @@ export function Navbar({
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    onClick={(event) =>
+                      handlePublicSamePageNavigation(event, pathname, link.href)
+                    }
                     aria-current={isActive ? "page" : undefined}
                     className={`rounded-md text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-600 ${
                       isActive
@@ -155,6 +169,9 @@ export function Navbar({
             <ThemeToggle compact />
             <Link
               href="/cv"
+              onClick={(event) =>
+                handlePublicSamePageNavigation(event, pathname, "/cv")
+              }
               className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-sky-300 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
             >
               <span>View CV</span>
@@ -203,7 +220,10 @@ export function Navbar({
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      onClick={closeMobileMenu}
+                      onClick={(event) => {
+                        closeMobileMenu();
+                        handlePublicSamePageNavigation(event, pathname, link.href);
+                      }}
                       aria-current={isActive ? "page" : undefined}
                       className={`block rounded-lg px-3 py-2 text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
                         isActive
@@ -225,7 +245,10 @@ export function Navbar({
               <div className="grid grid-cols-2 gap-2">
                 <Link
                   href="/cv"
-                  onClick={closeMobileMenu}
+                  onClick={(event) => {
+                    closeMobileMenu();
+                    handlePublicSamePageNavigation(event, pathname, "/cv");
+                  }}
                   className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-sky-300 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
                 >
                   <span>View CV</span>
