@@ -200,3 +200,30 @@ body:has(.experience-manager-theme) > main#main-content {
     height: 2.7rem;
   }
 }
+
+/* Light theme */
+html[data-theme="light"] .experience-manager-theme {
+  --em-accent: #168c84;
+  color: #172338;
+  background: #f5f7fb;
+  color-scheme: light;
+}
+html[data-theme="light"] body:has(.experience-manager-theme),
+html[data-theme="light"] body:has(.experience-manager-theme) > main#main-content {
+  color: #172338;
+  background: #f5f7fb;
+}
+html[data-theme="light"] .experience-manager-theme :is(.em-entry-card, .em-endorsement-card) {
+  border-color: #e3e8f1;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(31 47 77 / 3%);
+}
+html[data-theme="light"] .experience-manager-theme :is(.em-logo-preview, .em-entry-card input, .em-entry-card textarea) {
+  border-color: #dfe6ef;
+  background: #fbfcfe;
+  color: #33435b;
+  color-scheme: light;
+}
+html[data-theme="light"] .experience-manager-theme :is(.em-entry-index, .em-endorsement-topline > span) {
+  color: #168c84;
+}

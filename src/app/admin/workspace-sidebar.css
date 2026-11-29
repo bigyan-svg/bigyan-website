@@ -511,3 +511,95 @@ body:has(.admin-workspace-sidebar) :is(
 body:has(.admin-workspace-sidebar) :is(.admin-action-grid > button:hover, .admin-section-option:hover, .pm-small-button:hover, .sm-mode-tabs button:hover) {
   background: #102a22;
 }
+
+/* Light workspace shell overrides. */
+html[data-theme="light"] body:has(.admin-workspace-sidebar) {
+  --admin-workspace-bg: #f5f7fb;
+  --admin-workspace-surface: #ffffff;
+  --admin-workspace-inset: #fbfcfe;
+  --admin-workspace-border: #e3e8f1;
+  color: #172338;
+  background: var(--admin-workspace-bg);
+  color-scheme: light;
+}
+
+html[data-theme="light"] body:has(.admin-workspace-sidebar):has(:is(.admin-dashboard-theme, .projects-manager-theme, .skills-manager-theme, .contact-admin-theme)) > main#main-content,
+html[data-theme="light"] body:has(.admin-workspace-sidebar) :is(.admin-dashboard-theme, .projects-manager-theme, .skills-manager-theme, .contact-admin-theme) {
+  color: #172338;
+  background: var(--admin-workspace-bg);
+}
+
+html[data-theme="light"] body:has(.admin-workspace-sidebar) .admin-workspace-sidebar {
+  --aws-bg: #ffffff;
+  --aws-border: #e3e8f1;
+  border-right-color: #e3e8f1;
+  color: #172338;
+  background: var(--aws-bg);
+}
+
+html[data-theme="light"] body:has(.admin-workspace-sidebar) .aws-brand strong,
+html[data-theme="light"] body:has(.admin-workspace-sidebar) .aws-admin-name strong {
+  color: #1d2b42;
+}
+html[data-theme="light"] body:has(.admin-workspace-sidebar) :is(.aws-brand small, .aws-admin-name small, .aws-nav-label) {
+  color: #75849a;
+}
+html[data-theme="light"] body:has(.admin-workspace-sidebar) .aws-nav a {
+  color: #66758b;
+}
+html[data-theme="light"] body:has(.admin-workspace-sidebar) .aws-nav a:hover {
+  color: #286fe8;
+  background: #f3f6fb;
+}
+html[data-theme="light"] body:has(.admin-workspace-sidebar) .aws-nav a[aria-current="page"] {
+  border-color: #d8e6ff;
+  color: #286fe8;
+  background: #edf4ff;
+}
+html[data-theme="light"] body:has(.admin-workspace-sidebar) .aws-sidebar-bottom {
+  border-top-color: #e3e8f1;
+}
+html[data-theme="light"] body:has(.admin-workspace-sidebar) :is(.aws-view-site, .aws-sign-out) {
+  color: #718096;
+}
+
+html[data-theme="light"] body:has(.admin-workspace-sidebar) :is(.sm-topbar, .pm-topbar, .ca-topbar, .admin-topbar) {
+  border-bottom-color: #e3e8f1;
+  background: rgb(255 255 255 / 94%);
+}
+html[data-theme="light"] body:has(.admin-workspace-sidebar) :is(.sm-topbar, .pm-topbar, .ca-topbar, .admin-topbar) :is(.sm-breadcrumb, .pm-breadcrumb, .ca-crumb, .admin-breadcrumb) {
+  color: #7a899d;
+}
+html[data-theme="light"] body:has(.admin-workspace-sidebar) :is(.sm-topbar, .pm-topbar, .ca-topbar, .admin-topbar) :is(.sm-breadcrumb strong, .pm-breadcrumb strong, .ca-crumb strong, .admin-breadcrumb strong) {
+  color: #34455e;
+}
+html[data-theme="light"] body:has(.admin-workspace-sidebar) :is(.sm-session, .pm-topbar-status > span, .ca-session, .admin-live-indicator) {
+  color: #60758e;
+}
+
+html[data-theme="light"] body:has(.admin-workspace-sidebar) :is(
+  .admin-stat-card, .admin-card, .admin-action-grid > button, .admin-inquiry-card,
+  .admin-media-card, .pm-project-rail, .pm-card, .pm-save-panel, .pm-empty-editor,
+  .pm-profile-strip, .sm-live-metrics article, .sm-metric-card, .sm-add-card,
+  .sm-category-card, .sm-skill-card, .sm-skill-art, .ca-stat-card,
+  .ca-settings-card, .ca-manage-card, .ca-feed-tools, .ca-inquiry-card, .ca-empty-feed
+) {
+  border-color: #e3e8f1;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(31 47 77 / 3%);
+}
+
+html[data-theme="light"] body:has(.admin-workspace-sidebar) :is(
+  .admin-section-picker, .admin-section-option, .admin-field input,
+  .admin-field select, .admin-field textarea, .admin-code-editor,
+  .admin-file-picker, .admin-media-preview, .admin-search input,
+  .admin-status-select select, .pm-search, .pm-button-secondary,
+  .pm-challenge-card, .pm-repeat-card, .pm-gallery-preview, .pm-small-button,
+  .sm-mode-tabs button, .sm-summary-counts span, .sm-level-select select,
+  .ca-field input, .ca-field textarea, .ca-field select, .ca-slot-row, .ca-sort select
+) {
+  border-color: #dfe6ef;
+  color: #33435b;
+  background: #fbfcfe;
+  color-scheme: light;
+}

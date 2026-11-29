@@ -112,7 +112,7 @@ export default function ProjectsCatalog({ projects }: ProjectsCatalogProps) {
   };
 
   return (
-    <div className="px-4 py-12 sm:px-6 lg:px-8">
+    <div className="projects-catalog-theme px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-12">
         {/* Top Breadcrumb */}
         <nav aria-label="Breadcrumb">
@@ -187,8 +187,8 @@ export default function ProjectsCatalog({ projects }: ProjectsCatalogProps) {
                       onClick={() => setSelectedCategory(category)}
                       className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:outline-none ${
                         isActive
-                          ? "bg-sky-600 text-white shadow-sm shadow-sky-600/20"
-                          : "border border-slate-200/90 bg-white text-slate-700 hover:border-sky-300 hover:text-sky-700"
+                          ? "bg-[linear-gradient(135deg,#3867ff,#6366f1_55%,#8b5cf6)] text-white shadow-sm shadow-indigo-500/20"
+                          : "border border-slate-200/90 bg-white text-slate-700 hover:border-indigo-300 hover:text-violet-700"
                       }`}
                     >
                       <span>{category}</span>
@@ -412,8 +412,8 @@ export default function ProjectsCatalog({ projects }: ProjectsCatalogProps) {
                               onClick={() => handleTagClick(tag)}
                               className={`cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-medium transition focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none ${
                                 isTagActive
-                                  ? "border-sky-300 bg-sky-50 text-sky-800"
-                                  : "border-slate-200/80 bg-slate-50 text-slate-700 hover:border-sky-300 hover:text-sky-700"
+                                  ? "border-indigo-300 bg-[linear-gradient(135deg,rgba(56,103,255,0.12),rgba(139,92,246,0.10)] text-indigo-800"
+                                  : "border-slate-200/80 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:text-violet-700"
                               }`}
                             >
                               {tag}

@@ -1488,3 +1488,134 @@ body:has(.education-theme) > footer a[class*="bg-sky-600"] {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+html[data-theme="light"]:has(.education-theme) {
+  color-scheme: light;
+  background: #f1f5f9;
+  scrollbar-color: #94a3b8 #e2e8f0;
+}
+
+html[data-theme="light"] body:has(.education-theme) {
+  background: #f8fafc;
+  color: #1e293b;
+}
+
+html[data-theme="light"] body:has(.education-theme)::before,
+html[data-theme="light"] body:has(.education-theme)::after {
+  background-image: none;
+  opacity: 0;
+}
+
+html[data-theme="light"] body:has(.education-theme) > header,
+html[data-theme="light"] body:has(.education-theme) > header > div:first-child,
+html[data-theme="light"] body:has(.education-theme) > footer {
+  border-color: #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] body:has(.education-theme) > header :is(.text-slate-900, .text-slate-950, .text-slate-600, .text-slate-700),
+html[data-theme="light"] body:has(.education-theme) > footer :is(.text-slate-950, .text-slate-900, .text-slate-600, .text-slate-500) {
+  color: #334155;
+}
+
+html[data-theme="light"] body:has(.education-theme) > header a[aria-current="page"] {
+  color: #0f766e;
+}
+
+html[data-theme="light"] body:has(.education-theme) > header a[aria-current="page"]::after {
+  background: #0f766e;
+  box-shadow: none;
+}
+
+html[data-theme="light"] body:has(.education-theme) > header a[class*="bg-sky-600"],
+html[data-theme="light"] body:has(.education-theme) > footer a[class*="bg-sky-600"] {
+  border-color: #0f766e;
+  background: #0f766e;
+  color: #fff;
+}
+
+html[data-theme="light"] body:has(.education-theme) > header a[class*="bg-sky-600"]:hover {
+  background: #115e59;
+}
+
+html[data-theme="light"] body:has(.education-theme) > header button,
+html[data-theme="light"] body:has(.education-theme) > header #mobile-primary-navigation {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+}
+
+html[data-theme="light"] .education-theme {
+  color: #1e293b;
+}
+
+html[data-theme="light"] .education-theme :is(.education-hero, .education-stat-card, .education-degree-card, .education-thesis-card, .education-coursework-card, .education-analytics-card, .education-honor-card, .education-empty-state, .education-cta, .education-highlight-grid article, .education-extra-card, .education-public-performance > div) {
+  border-color: #d7e1eb;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+}
+
+html[data-theme="light"] .education-theme :is(.education-hero h1, .education-stat-card strong, .education-section-heading h2, .education-degree-title h3, .education-thesis-content h3, .education-coursework-heading h3, .education-analytics-heading h3, .education-honor-card h3, .education-empty-state h3, .education-cta h2, .education-extra-card-heading h3, .education-public-performance h3) {
+  color: #0f172a;
+}
+
+html[data-theme="light"] .education-theme :is(.education-hero-description, .education-stat-card div span, .education-timeline-label, .education-degree-summary, .education-highlights li, .education-thesis-content > p:last-child, .education-coursework-heading p, .education-analytics-description, .education-course-bar-label, .education-analytics-note, .education-honor-card > div > span, .education-honor-card small, .education-empty-state p, .education-cta > div:first-child > p:last-child, .education-highlight-grid p, .education-detail-group ul, .education-capstone p, .education-extra-card > p, .education-extra-meta, .education-public-performance > div > p) {
+  color: #475569;
+}
+
+html[data-theme="light"] .education-theme :is(.education-back-link, .education-eyebrow, .education-section-kicker, .education-hero h1 span, .education-primary-degree svg, .education-degree-title > p, .education-coursework-heading > span, .education-analytics-heading > svg, .education-course-bar-label strong, .education-honor-card p, .education-detail-group h4, .education-course-tags h4, .education-capstone h4, .education-extra-card-heading p, .education-public-performance strong, .education-highlight-grid strong, .education-thesis-index) {
+  color: #0f766e;
+}
+
+html[data-theme="light"] .education-theme :is(.education-primary-degree, .education-section-number, .education-institution-mark, .education-thesis-icon, .education-honor-card-icon, .education-ongoing-badge, .education-course-tags span, .education-document-links a, .education-extra-link) {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+}
+
+html[data-theme="light"] .education-theme :is(.education-degree-meta, .education-course-tags, .education-course-bar-track, .education-public-grade-chart) {
+  border-color: #e2e8f0;
+  color: #475569;
+}
+
+html[data-theme="light"] .education-theme :is(.education-coursework-card, .education-analytics-card, .education-honor-card, .education-extra-card, .education-public-performance > div) {
+  background: #fff;
+}
+
+html[data-theme="light"] .education-theme :is(.education-button, .education-document-links a, .education-extra-link) {
+  border-color: #cbd5e1;
+  background: #fff;
+  color: #334155;
+}
+
+html[data-theme="light"] .education-theme .education-button-primary {
+  border-color: #0f766e;
+  background: #0f766e;
+  color: #fff;
+}
+
+html[data-theme="light"] .education-theme :is(.education-button:hover, .education-document-links a:hover, .education-extra-link:hover) {
+  border-color: #5eead4;
+  background: #f0fdfa;
+  color: #115e59;
+}
+
+html[data-theme="light"] .education-theme :is(.education-orbit-label, .education-orbit-center) {
+  border-color: #99f6e4;
+  background: #fff;
+  color: #115e59;
+}
+
+html[data-theme="light"] .education-theme .education-course-bar-track {
+  background: #e2e8f0;
+}
+
+html[data-theme="light"] .education-theme .education-public-grade-chart i {
+  background: #cbd5e1;
+}
+
+html[data-theme="light"] .education-theme :is(.education-extra-meta, .education-public-grade-chart span) {
+  color: #475569 !important;
+}

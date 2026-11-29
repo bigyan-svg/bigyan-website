@@ -14,6 +14,10 @@ import {
   LaptopMinimal,
 } from "lucide-react";
 import { getCmsContent } from "@/lib/cms-content";
+import {
+  getSkillBrandIcon,
+  getSkillIconBadgeColor,
+} from "@/lib/skill-brand-icons";
 import "./skills.css";
 
 export const metadata: Metadata = {
@@ -163,10 +167,39 @@ async function SkillsPageContent() {
                 <ul className="skills-grid">
                   {group.skills.map((skill, skillIndex) => {
                     const item = group.items.find((candidate) => candidate.name === skill);
+                    const brandIcon = getSkillBrandIcon(skill);
+                    const BrandComponent =
+                      brandIcon && "Component" in brandIcon
+                        ? brandIcon.Component
+                        : undefined;
                     return (
                       <li key={`${group.id}-${item?.id ?? skillIndex}`} className="skills-card">
                         <div className="skills-card-art">
-                          {item?.logoUrl ? (
+                          {BrandComponent && brandIcon ? (
+                            <BrandComponent
+                              className="skills-card-logo skills-card-brand-icon"
+                              style={{
+                                color: `#${brandIcon.hex}`,
+                                backgroundColor: getSkillIconBadgeColor(brandIcon.hex),
+                              }}
+                              aria-hidden="true"
+                              focusable="false"
+                            />
+                          ) : brandIcon && "path" in brandIcon ? (
+                            <svg
+                              className="skills-card-logo skills-card-brand-icon"
+                              viewBox="0 0 24 24"
+                              fill="currentColor"
+                              style={{
+                                color: `#${brandIcon.hex}`,
+                                backgroundColor: getSkillIconBadgeColor(brandIcon.hex),
+                              }}
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d={brandIcon.path} />
+                            </svg>
+                          ) : item?.logoUrl ? (
                             <Image src={item.logoUrl} alt="" width={100} height={72} unoptimized className="skills-card-logo" />
                           ) : (
                             <span className="skills-card-wordmark">{skill.split(/\s+/)[0]}</span>

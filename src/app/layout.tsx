@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,7 +40,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: "#fcfdff",
-  colorScheme: "light",
+  colorScheme: "light dark",
 };
 
 export const metadata: Metadata = {
@@ -95,12 +96,14 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <body
         id="top"
         className="flex min-h-dvh flex-col [font-family:var(--font-geist-sans),ui-sans-serif,system-ui,sans-serif] antialiased"
       >
+        <ThemeProvider>
         {/* Skip Navigation Link for Keyboard & Screen Reader Users */}
         <a
           href="#main-content"
@@ -174,6 +177,7 @@ export default function RootLayout({
         </main>
 
         <Footer />
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -20,6 +20,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import "@/app/admin/workspace-sidebar.css";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 export type AdminNavItem =
   | "overview"
@@ -118,6 +119,7 @@ export default function AdminWorkspaceSidebar({
           <span className="aws-avatar" aria-hidden="true">{name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "BS"}</span>
           <span className="aws-admin-name"><strong>{name}</strong><small>Administrator</small></span>
           <i className="aws-online-dot" aria-label="Admin session active" />
+          <ThemeToggle className="aws-theme-toggle" />
           <a href="/" target="_blank" rel="noreferrer" className="aws-view-site">View Site<ArrowUpRight aria-hidden="true" /></a>
           <button type="button" className="aws-sign-out" onClick={() => void signOut()} disabled={isSigningOut}>
             <LogOut aria-hidden="true" />{isSigningOut ? "Signing out…" : "Sign out"}

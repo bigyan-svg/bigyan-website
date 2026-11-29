@@ -464,6 +464,143 @@ body:has(.blog-theme) > footer a[class*="bg-sky-600"] {
   margin-bottom: 0.8rem;
 }
 
+html[data-theme="light"]:has(.blog-theme) {
+  color-scheme: light;
+  background: #f1f5f9;
+  scrollbar-color: #94a3b8 #e2e8f0;
+}
+
+html[data-theme="light"] body:has(.blog-theme) {
+  background: #f8fafc;
+  color: #1e293b;
+}
+
+html[data-theme="light"] body:has(.blog-theme)::before,
+html[data-theme="light"] body:has(.blog-theme)::after {
+  background-image: none;
+  opacity: 0;
+}
+
+html[data-theme="light"] body:has(.blog-theme) > header,
+html[data-theme="light"] body:has(.blog-theme) > header > div:first-child,
+html[data-theme="light"] body:has(.blog-theme) > footer {
+  border-color: #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] body:has(.blog-theme) > header :is(.text-slate-900, .text-slate-950, .text-slate-600, .text-slate-700),
+html[data-theme="light"] body:has(.blog-theme) > footer :is(.text-slate-950, .text-slate-900, .text-slate-600, .text-slate-500) {
+  color: #334155;
+}
+
+html[data-theme="light"] body:has(.blog-theme) > header a[aria-current="page"] {
+  color: #0f766e;
+}
+
+html[data-theme="light"] body:has(.blog-theme) > header a[aria-current="page"]::after {
+  background: #0f766e;
+  box-shadow: none;
+}
+
+html[data-theme="light"] body:has(.blog-theme) > header a[class*="bg-sky-600"],
+html[data-theme="light"] body:has(.blog-theme) > footer a[class*="bg-sky-600"] {
+  border-color: #0f766e;
+  background: #0f766e;
+  color: #fff;
+}
+
+html[data-theme="light"] body:has(.blog-theme) > header a[class*="bg-sky-600"]:hover {
+  background: #115e59;
+}
+
+html[data-theme="light"] body:has(.blog-theme) > header button,
+html[data-theme="light"] body:has(.blog-theme) > header #mobile-primary-navigation,
+html[data-theme="light"] body:has(.blog-theme) > header > div:first-child span[class*="bg-sky-50"] {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+}
+
+html[data-theme="light"] body:has(.blog-theme) > header a span[class*="bg-linear-to-br"] {
+  border-color: #99f6e4;
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+html[data-theme="light"] .blog-theme {
+  color: #1e293b;
+}
+
+html[data-theme="light"] .blog-theme :is(.blog-hero, .blog-featured-card, .blog-post-card, .blog-state-card, .blog-cta, .blog-article-resources, .blog-resource-vault) {
+  border-color: #d7e1eb;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] .blog-theme :is(.blog-hero h1, .blog-section-heading h2, .blog-featured-heading h3, .blog-post-card h3, .blog-state-card h2, .blog-cta h2, .blog-article-resources h2) {
+  color: #0f172a;
+}
+
+html[data-theme="light"] .blog-theme :is(.blog-hero-description, .blog-featured-copy > p, .blog-post-excerpt, .blog-state-card > p, .blog-cta > div:first-child > p:last-child, .blog-post-meta, .blog-section-heading > span, .blog-category-pill > span) {
+  color: #475569;
+}
+
+html[data-theme="light"] .blog-theme :is(.blog-back-link, .blog-eyebrow, .blog-section-kicker, .blog-hero h1 span, .blog-category-pill:hover, .blog-category-pill.is-active, .blog-featured-tags > p, .blog-post-card h3 a:hover, .blog-post-link, .blog-featured-mark, .blog-meta-item svg, .blog-resource-grid a > svg:first-child) {
+  color: #0f766e;
+}
+
+html[data-theme="light"] .blog-theme :is(.blog-search-form, .blog-category-pill, .blog-featured-mark, .blog-category-label, .blog-tag-list > span, .blog-resource-grid a) {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+}
+
+html[data-theme="light"] .blog-theme .blog-search-form input[type="search"] {
+  color: #0f172a;
+}
+
+html[data-theme="light"] .blog-theme .blog-search-form input::placeholder {
+  color: #64748b;
+}
+
+html[data-theme="light"] .blog-theme :is(.blog-search-form button, .blog-read-button) {
+  border-color: #0f766e;
+  background: #0f766e;
+  color: #fff;
+}
+
+html[data-theme="light"] .blog-theme :is(.blog-search-form button:hover, .blog-read-button:hover) {
+  background: #115e59;
+}
+
+html[data-theme="light"] .blog-theme :is(.blog-category-pill:hover, .blog-category-pill.is-active) {
+  border-color: #5eead4;
+  background: #f0fdfa;
+}
+
+html[data-theme="light"] .blog-theme .blog-category-pill.is-active > span {
+  color: #115e59;
+}
+
+html[data-theme="light"] .blog-theme :is(.blog-hero-orbit, .blog-artwork) {
+  border-color: #cbd5e1;
+  background-color: #e2e8f0;
+}
+
+html[data-theme="light"] .blog-theme :is(.blog-hero-label, .blog-hero-hub, .blog-artwork-node, .blog-artwork-hub) {
+  border-color: #99f6e4;
+  background: #fff;
+  color: #115e59;
+}
+
+html[data-theme="light"] .blog-theme :is(.blog-secondary-button, .blog-article-resources a, .blog-resource-grid a) {
+  border-color: #cbd5e1;
+  color: #334155;
+  background: #fff;
+}
+
 .blog-section-heading h2 {
   margin: 0;
   color: #eff7fa;

@@ -2104,3 +2104,126 @@ body:has(.admin-dashboard-theme) > main#main-content {
 .admin-dashboard-theme .admin-checkbox input {
   accent-color: #45d6cf;
 }
+
+/* Light theme: explicit overrides keep the existing dark identity unchanged. */
+html[data-theme="light"] body:has(.admin-dashboard-theme),
+html[data-theme="light"] body:has(.admin-dashboard-theme) > main#main-content {
+  color: #172338;
+  background: #f5f7fb;
+  color-scheme: light;
+}
+
+html[data-theme="light"] .admin-dashboard-theme {
+  --admin-ink: #162238;
+  --admin-muted: #718096;
+  --admin-line: #e7ebf2;
+  --admin-blue: #377df6;
+  color: var(--admin-ink);
+  background: #f5f7fb;
+}
+
+html[data-theme="light"] .admin-dashboard-theme :is(
+  .admin-sidebar, .admin-card, .admin-stat-card, .admin-media-card,
+  .admin-inquiry-card, .admin-empty-state
+) {
+  border-color: #e5eaf2;
+  background: #fff;
+  box-shadow: 0 3px 10px rgb(31 47 77 / 3%);
+}
+
+html[data-theme="light"] .admin-dashboard-theme :is(.admin-topbar) {
+  border-bottom-color: #e9edf3;
+  background: rgb(255 255 255 / 92%);
+}
+
+html[data-theme="light"] .admin-dashboard-theme :is(
+  .admin-brand strong, .admin-page-heading h1, .admin-card-heading h2,
+  .admin-stat-value, .admin-action-grid strong, .admin-recent-copy strong,
+  .admin-health-items strong, .admin-empty-state h2,
+  .admin-section-option strong, .admin-table td:first-child strong,
+  .admin-inquiry-card h3, .admin-inquiry-foot strong
+) {
+  color: #1d2b42;
+}
+
+html[data-theme="light"] .admin-dashboard-theme :is(
+  .admin-brand small, .admin-sidebar-label, .admin-breadcrumb,
+  .admin-page-subtitle, .admin-stat-label, .admin-stat-hint,
+  .admin-card-heading p, .admin-action-grid small, .admin-recent-copy small,
+  .admin-recent-item time, .admin-health-items small, .admin-footer,
+  .admin-loading, .admin-empty-state, .admin-inline-empty,
+  .admin-section-option small, .admin-field-help, .admin-file-picker small,
+  .admin-media-info span, .admin-table td, .admin-table-empty,
+  .admin-inquiry-head time, .admin-inquiry-message, .admin-live-indicator
+) {
+  color: #74839a;
+}
+
+html[data-theme="light"] .admin-dashboard-theme .admin-nav-item {
+  color: #66748a;
+  background: transparent;
+}
+html[data-theme="light"] .admin-dashboard-theme .admin-nav-item:hover {
+  color: #2c6de2;
+  background: #f4f7fd;
+}
+html[data-theme="light"] .admin-dashboard-theme .admin-nav-item.is-active {
+  color: #286de5;
+  background: #edf4ff;
+}
+
+html[data-theme="light"] .admin-dashboard-theme :is(
+  .admin-button-secondary, .admin-action-grid > button,
+  .admin-section-option, .admin-icon-button, .admin-row-actions button
+) {
+  border-color: #e2e8f0;
+  color: #5b6b82;
+  background: #fff;
+}
+
+html[data-theme="light"] .admin-dashboard-theme :is(
+  .admin-field input, .admin-field select, .admin-field textarea,
+  .admin-search input, .admin-status-select select
+) {
+  border-color: #dfe6f0;
+  color: #33435b;
+  background: #fff;
+  color-scheme: light;
+}
+
+html[data-theme="light"] .admin-dashboard-theme .admin-code-editor {
+  border-color: #dfe6f0;
+  color: #26354a;
+  background: #f8fafc;
+  color-scheme: light;
+}
+
+html[data-theme="light"] .admin-dashboard-theme :is(.admin-file-picker) {
+  border-color: #ccd7e6;
+  color: #6b7b92;
+  background: #fbfcfe;
+}
+html[data-theme="light"] .admin-dashboard-theme :is(.admin-media-preview) {
+  color: #9aabc1;
+  background: #f2f5f9;
+}
+html[data-theme="light"] .admin-dashboard-theme :is(.admin-table th) {
+  border-bottom-color: #e9edf3;
+  color: #95a0b0;
+}
+html[data-theme="light"] .admin-dashboard-theme :is(.admin-table td, .admin-recent-item, .admin-inquiry-foot) {
+  border-color: #f0f2f6;
+}
+
+html[data-theme="light"] .admin-dashboard-theme .admin-status-pill {
+  color: #65758a;
+  background: #f1f3f6;
+}
+html[data-theme="light"] .admin-dashboard-theme .admin-status-pill.is-published {
+  color: #32946a;
+  background: #eaf8f0;
+}
+html[data-theme="light"] .admin-dashboard-theme .admin-status-pill.is-unread-pill {
+  color: #3477e3;
+  background: #edf4ff;
+}

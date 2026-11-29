@@ -1624,3 +1624,69 @@ body:has(.skills-manager-theme) > main#main-content {
     flex-direction: column;
   }
 }
+
+/* Light theme */
+html[data-theme="light"] body:has(.skills-manager-theme),
+html[data-theme="light"] body:has(.skills-manager-theme) > main#main-content,
+html[data-theme="light"] .skills-manager-theme {
+  color: #172338;
+  background: #f5f7fb;
+  color-scheme: light;
+}
+html[data-theme="light"] .skills-manager-theme {
+  --sm-bg: #f5f7fb;
+  --sm-panel: #ffffff;
+  --sm-panel-raised: #f8fafc;
+  --sm-line: #e3e8f1;
+  --sm-line-bright: #d5deea;
+  --sm-ink: #172338;
+  --sm-muted: #718096;
+  --sm-teal: #168c84;
+  background:
+    radial-gradient(55% 40% at 63% -8%, rgba(55, 125, 246, 0.06), transparent 78%),
+    #f5f7fb;
+}
+html[data-theme="light"] .skills-manager-theme :is(.sm-status-strip, .sm-sidebar, .sm-topbar) {
+  border-color: #e3e8f1;
+  color: #172338;
+  background: rgb(255 255 255 / 96%);
+}
+html[data-theme="light"] .skills-manager-theme :is(.sm-live-metrics article, .sm-metric-card, .sm-add-card, .sm-category-card, .sm-skill-card, .sm-save-panel, .sm-resource-edit, .sm-radar-chart) {
+  border-color: #e3e8f1;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(31 47 77 / 3%);
+}
+html[data-theme="light"] .skills-manager-theme :is(.sm-brand strong, .sm-page-heading h1, .sm-card-heading h2, .sm-category-card summary, .sm-skill-card strong) {
+  color: #1d2b42;
+}
+html[data-theme="light"] .skills-manager-theme :is(.sm-brand small, .sm-nav-label, .sm-breadcrumb, .sm-page-subtitle, .sm-card-heading p, .sm-muted, .sm-footer, .sm-session) {
+  color: #74849a;
+}
+html[data-theme="light"] .skills-manager-theme .sm-nav a {
+  color: #66758b;
+}
+html[data-theme="light"] .skills-manager-theme .sm-nav a:hover {
+  color: #286fe8;
+  background: #f3f6fb;
+}
+html[data-theme="light"] .skills-manager-theme .sm-nav a[aria-current="page"] {
+  border-color: #d8e6ff;
+  color: #286fe8;
+  background: #edf4ff;
+}
+html[data-theme="light"] .skills-manager-theme :is(.sm-field input, .sm-field textarea, .sm-field select, .sm-level-select select) {
+  border-color: #dfe6ef;
+  color: #33435b;
+  background: #fff;
+  color-scheme: light;
+}
+html[data-theme="light"] .skills-manager-theme :is(.sm-mode-tabs button, .sm-icon-button, .sm-button-secondary) {
+  border-color: #dfe6ef;
+  color: #5b6b82;
+  background: #fff;
+}
+html[data-theme="light"] .skills-manager-theme .sm-button-primary {
+  border-color: #377df6;
+  color: #fff;
+  background: #377df6;
+}

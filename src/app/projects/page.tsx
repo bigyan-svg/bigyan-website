@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import ProjectsCatalog from "@/components/projects/ProjectsCatalog";
 import { getCmsContent } from "@/lib/cms-content";
+import "./projects.css";
 
 export const metadata: Metadata = {
   title: "Projects | Bigyan Sanjyal",

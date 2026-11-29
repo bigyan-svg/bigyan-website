@@ -382,3 +382,30 @@ body:has(.education-manager-theme) > main#main-content {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Light theme */
+html[data-theme="light"] .education-manager-theme {
+  --edu-accent: #168c84;
+  color: #172338;
+  background: #f5f7fb;
+  color-scheme: light;
+}
+html[data-theme="light"] body:has(.education-manager-theme),
+html[data-theme="light"] body:has(.education-manager-theme) > main#main-content {
+  color: #172338;
+  background: #f5f7fb;
+}
+html[data-theme="light"] .education-manager-theme :is(.edu-entry-card, .edu-record-card, .edu-award-card, .edu-performance-panel) {
+  border-color: #e3e8f1;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(31 47 77 / 3%);
+}
+html[data-theme="light"] .education-manager-theme :is(.edu-logo-preview, .edu-entry-card input, .edu-entry-card textarea) {
+  border-color: #dfe6ef;
+  background: #fbfcfe;
+  color: #33435b;
+  color-scheme: light;
+}
+html[data-theme="light"] .education-manager-theme :is(.edu-entry-index, .edu-card-controls > span) {
+  color: #168c84;
+}

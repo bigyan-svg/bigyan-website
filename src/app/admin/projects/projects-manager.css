@@ -1733,3 +1733,72 @@ body:has(.projects-manager-theme) > main#main-content {
 .projects-manager-theme .pm-empty-editor > svg {
   color: #70d7cf;
 }
+
+/* Light theme */
+html[data-theme="light"] body:has(.projects-manager-theme),
+html[data-theme="light"] body:has(.projects-manager-theme) > main#main-content,
+html[data-theme="light"] .projects-manager-theme {
+  color: #172338;
+  background: #f5f7fb;
+  color-scheme: light;
+}
+html[data-theme="light"] .projects-manager-theme {
+  --pm-bg: #f5f7fb;
+  --pm-panel: #ffffff;
+  --pm-panel-raised: #f8fafc;
+  --pm-line: #e3e8f1;
+  --pm-line-strong: #d5deea;
+  --pm-ink: #172338;
+  --pm-muted: #718096;
+  --pm-teal: #168c84;
+  --pm-blue: #377df6;
+  background: #f5f7fb;
+}
+html[data-theme="light"] .projects-manager-theme :is(.pm-sidebar, .pm-card, .pm-project-rail, .pm-save-panel, .pm-profile-strip) {
+  border-color: #e3e8f1;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(31 47 77 / 3%);
+}
+html[data-theme="light"] .projects-manager-theme :is(.pm-topbar, .pm-status-strip) {
+  border-bottom-color: #e3e8f1;
+  background: rgb(255 255 255 / 94%);
+}
+html[data-theme="light"] .projects-manager-theme :is(.pm-brand strong, .pm-page-heading h1, .pm-card-heading h2, .pm-project-name, .pm-field label) {
+  color: #1d2b42;
+}
+html[data-theme="light"] .projects-manager-theme :is(.pm-brand small, .pm-sidebar-label, .pm-breadcrumb, .pm-page-subtitle, .pm-card-heading p, .pm-muted, .pm-project-meta, .pm-field-help, .pm-footer) {
+  color: #74849a;
+}
+html[data-theme="light"] .projects-manager-theme .pm-nav a {
+  color: #66758b;
+}
+html[data-theme="light"] .projects-manager-theme .pm-nav a:hover {
+  color: #286fe8;
+  background: #f3f6fb;
+}
+html[data-theme="light"] .projects-manager-theme .pm-nav a[aria-current="page"] {
+  border-color: #d8e6ff;
+  color: #286fe8;
+  background: #edf4ff;
+}
+html[data-theme="light"] .projects-manager-theme :is(.pm-field input, .pm-field textarea, .pm-field select, .pm-search, .pm-sort select) {
+  border-color: #dfe6ef;
+  color: #33435b;
+  background: #fff;
+  color-scheme: light;
+}
+html[data-theme="light"] .projects-manager-theme :is(.pm-button-secondary, .pm-small-button, .pm-icon-button) {
+  border-color: #dfe6ef;
+  color: #5b6b82;
+  background: #fff;
+}
+html[data-theme="light"] .projects-manager-theme .pm-button-primary {
+  border-color: #377df6;
+  color: #fff;
+  background: #377df6;
+  box-shadow: 0 5px 12px rgb(55 125 246 / 18%);
+}
+html[data-theme="light"] .projects-manager-theme :is(.pm-empty-editor, .pm-gallery-preview, .pm-media-note) {
+  border-color: #dfe6ef;
+  background: #fbfcfe;
+}

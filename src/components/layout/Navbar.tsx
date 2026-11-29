@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Download, Eye, Menu, X } from "lucide-react";
 import { PROFILE } from "@/lib/profile";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 interface NavItem {
   readonly label: string;
@@ -117,7 +118,7 @@ export function Navbar({
           >
             <span
               aria-hidden="true"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-200 bg-linear-to-br from-sky-50 to-cyan-100/70 text-xs font-extrabold tracking-wider text-sky-700 shadow-2xs transition group-hover:border-sky-400"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-200 bg-[linear-gradient(135deg,#3867ff,#8b5cf6)] text-xs font-extrabold tracking-wider text-white shadow-[0_8px_20px_-10px_rgba(56,103,255,0.8)] transition group-hover:border-violet-300"
             >
               BS
             </span>
@@ -127,7 +128,7 @@ export function Navbar({
           </Link>
 
           {/* Desktop Links */}
-          <ul className="hidden items-center gap-6 lg:flex xl:gap-7">
+          <ul className="hidden items-center gap-4 lg:flex xl:gap-7">
             {NAV_LINKS.map((link) => {
               const isActive = isActiveRoute(pathname, link.href);
 
@@ -138,8 +139,8 @@ export function Navbar({
                     aria-current={isActive ? "page" : undefined}
                     className={`rounded-md text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-600 ${
                       isActive
-                        ? "font-semibold text-sky-600"
-                        : "font-medium text-slate-600 hover:text-slate-950"
+                        ? "font-semibold text-indigo-600"
+                        : "font-medium text-slate-600 hover:text-violet-700"
                     }`}
                   >
                     {link.label}
@@ -151,6 +152,7 @@ export function Navbar({
 
           {/* Download CV CTA */}
           <div className="hidden shrink-0 items-center gap-3 lg:flex">
+            <ThemeToggle compact />
             <Link
               href="/cv"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-sky-300 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
@@ -161,7 +163,7 @@ export function Navbar({
             <Link
               href={cvHref}
               download
-              className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-sky-600/20 transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              className="inline-flex items-center gap-2 rounded-xl bg-[linear-gradient(135deg,#3867ff,#6366f1_55%,#8b5cf6)] px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-500/20 transition hover:-translate-y-0.5 hover:shadow-md hover:shadow-violet-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
             >
               <span>Download CV</span>
               <Download aria-hidden="true" className="h-3.5 w-3.5" />
@@ -205,8 +207,8 @@ export function Navbar({
                       aria-current={isActive ? "page" : undefined}
                       className={`block rounded-lg px-3 py-2 text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
                         isActive
-                          ? "bg-sky-50 font-semibold text-sky-700"
-                          : "font-medium text-slate-700 hover:bg-sky-50 hover:text-sky-700"
+                          ? "bg-[linear-gradient(135deg,rgba(56,103,255,0.12),rgba(139,92,246,0.10)] font-semibold text-indigo-700"
+                          : "font-medium text-slate-700 hover:bg-violet-50 hover:text-violet-700"
                       }`}
                     >
                       {link.label}
@@ -217,6 +219,9 @@ export function Navbar({
             </ul>
 
             <div className="mt-4 border-t border-slate-200/80 pt-3">
+              <div className="mb-3">
+                <ThemeToggle />
+              </div>
               <div className="grid grid-cols-2 gap-2">
                 <Link
                   href="/cv"
@@ -230,7 +235,7 @@ export function Navbar({
                   href={cvHref}
                   download
                   onClick={closeMobileMenu}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,#3867ff,#6366f1_55%,#8b5cf6)] px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
                 >
                   <span>Download CV</span>
                   <Download aria-hidden="true" className="h-4 w-4" />

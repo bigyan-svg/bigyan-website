@@ -1542,3 +1542,67 @@ body:has(.contact-admin-theme) > main#main-content {
     gap: 0.2rem;
   }
 }
+
+/* Light theme */
+html[data-theme="light"] body:has(.contact-admin-theme),
+html[data-theme="light"] body:has(.contact-admin-theme) > main#main-content,
+html[data-theme="light"] .contact-admin-theme {
+  color: #172338;
+  background: #f5f7fb;
+  color-scheme: light;
+}
+html[data-theme="light"] .contact-admin-theme {
+  --ca-bg: #f5f7fb;
+  --ca-panel: #ffffff;
+  --ca-panel-raised: #f8fafc;
+  --ca-border: #e3e8f1;
+  --ca-border-bright: #d5deea;
+  --ca-text: #172338;
+  --ca-muted: #718096;
+  --ca-teal: #168c84;
+  background: #f5f7fb;
+}
+html[data-theme="light"] .contact-admin-theme :is(.ca-status-strip, .ca-sidebar, .ca-topbar) {
+  border-color: #e3e8f1;
+  color: #172338;
+  background: rgb(255 255 255 / 96%);
+}
+html[data-theme="light"] .contact-admin-theme :is(.ca-stat-card, .ca-settings-card, .ca-manage-card, .ca-feed-tools, .ca-inquiry-card, .ca-empty-feed, .ca-slot-row) {
+  border-color: #e3e8f1;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(31 47 77 / 3%);
+}
+html[data-theme="light"] .contact-admin-theme :is(.ca-brand strong, .ca-page-heading h1, .ca-card-heading h2, .ca-inquiry-title h3) {
+  color: #1d2b42;
+}
+html[data-theme="light"] .contact-admin-theme :is(.ca-brand small, .ca-nav-label, .ca-crumb, .ca-page-subtitle, .ca-card-heading p, .ca-muted, .ca-footer, .ca-session) {
+  color: #74849a;
+}
+html[data-theme="light"] .contact-admin-theme .ca-nav a {
+  color: #66758b;
+}
+html[data-theme="light"] .contact-admin-theme .ca-nav a:hover {
+  color: #286fe8;
+  background: #f3f6fb;
+}
+html[data-theme="light"] .contact-admin-theme .ca-nav a[aria-current="page"] {
+  border-color: #d8e6ff;
+  color: #286fe8;
+  background: #edf4ff;
+}
+html[data-theme="light"] .contact-admin-theme :is(.ca-field input, .ca-field textarea, .ca-field select, .ca-sort select) {
+  border-color: #dfe6ef;
+  color: #33435b;
+  background: #fff;
+  color-scheme: light;
+}
+html[data-theme="light"] .contact-admin-theme :is(.ca-button-secondary, .ca-icon-button) {
+  border-color: #dfe6ef;
+  color: #5b6b82;
+  background: #fff;
+}
+html[data-theme="light"] .contact-admin-theme .ca-button-primary {
+  border-color: #377df6;
+  color: #fff;
+  background: #377df6;
+}

@@ -261,3 +261,119 @@ body:has(.homepage-theme) .homepage-theme a.bg-slate-950 {
     filter: none;
   }
 }
+
+html[data-theme="light"]:has(.homepage-theme) {
+  color-scheme: light;
+  background-color: #f1f5f9;
+  scrollbar-color: #94a3b8 #e2e8f0;
+}
+
+html[data-theme="light"] body:has(.homepage-theme) {
+  background-color: #f8fafc;
+  color: #1e293b;
+}
+
+html[data-theme="light"] body:has(.homepage-theme)::before,
+html[data-theme="light"] body:has(.homepage-theme)::after {
+  background-image: none;
+  opacity: 0;
+}
+
+html[data-theme="light"] body:has(.homepage-theme) > header,
+html[data-theme="light"] body:has(.homepage-theme) > footer {
+  border-color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] body:has(.homepage-theme) > header [class*="text-slate-"],
+html[data-theme="light"] body:has(.homepage-theme) > footer [class*="text-slate-"],
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="text-slate-950"],
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="text-slate-900"] {
+  color: #0f172a;
+}
+
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="text-slate-800"],
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="text-slate-700"] {
+  color: #334155;
+}
+
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="text-slate-600"],
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="text-slate-500"],
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="text-slate-400"] {
+  color: #475569;
+}
+
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="text-sky-"],
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="text-cyan-"],
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="text-emerald-"] {
+  color: #0f766e;
+}
+
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="bg-slate-950"] [class*="text-sky-"] {
+  color: #7dd3fc;
+}
+
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="border-slate-"],
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="border-sky-"],
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="border-cyan-"],
+html[data-theme="light"] body:has(.homepage-theme) :is(header, footer) [class*="border-slate-"],
+html[data-theme="light"] body:has(.homepage-theme) :is(header, footer) [class*="border-sky-"],
+html[data-theme="light"] body:has(.homepage-theme) :is(header, footer) [class*="border-cyan-"] {
+  border-color: #cbd5e1;
+}
+
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="bg-white"],
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="bg-slate-50"],
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="bg-slate-100"],
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="bg-sky-50"],
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="bg-cyan-50"],
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="bg-indigo-50"],
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme [class*="bg-emerald-50"],
+html[data-theme="light"] body:has(.homepage-theme) :is(header, footer) [class*="bg-white"],
+html[data-theme="light"] body:has(.homepage-theme) :is(header, footer) [class*="bg-slate-50"],
+html[data-theme="light"] body:has(.homepage-theme) :is(header, footer) [class*="bg-slate-100"],
+html[data-theme="light"] body:has(.homepage-theme) :is(header, footer) [class*="bg-sky-50"],
+html[data-theme="light"] body:has(.homepage-theme) :is(header, footer) [class*="bg-cyan-50"],
+html[data-theme="light"] body:has(.homepage-theme) :is(header, footer) [class*="bg-indigo-50"],
+html[data-theme="light"] body:has(.homepage-theme) :is(header, footer) [class*="bg-emerald-50"],
+html[data-theme="light"] body:has(.homepage-theme) .tech-panel,
+html[data-theme="light"] body:has(.homepage-theme) .tech-surface-inset,
+html[data-theme="light"] body:has(.homepage-theme) .homepage-hero,
+html[data-theme="light"] body:has(.homepage-theme) .home-dossier,
+html[data-theme="light"] body:has(.homepage-theme) .home-project-card {
+  border-color: #d7e1eb;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
+}
+
+html[data-theme="light"] body:has(.homepage-theme) :is(.homepage-theme, header, footer) [class*="bg-sky-600"],
+html[data-theme="light"] body:has(.homepage-theme) :is(.homepage-theme, header, footer) [class*="bg-sky-500"] {
+  background-color: #0f766e;
+}
+
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme .text-gradient-premium {
+  background-image: linear-gradient(120deg, #0f172a 4%, #0f766e 60%, #0369a1 100%);
+}
+
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme .home-hero-visual,
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme .home-project-art {
+  border-color: #cbd5e1;
+  background-color: #e2e8f0;
+  background-image: linear-gradient(135deg, #f8fafc, #e2e8f0);
+}
+
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme .home-project-art [class*="bg-slate-950/"] {
+  background-color: #0f172a;
+  color: #a5f3fc;
+}
+
+html[data-theme="light"] body:has(.homepage-theme) > div[class*="inset-x-0"][class*="top-0"] {
+  background-image: linear-gradient(to right, #0f766e, #2dd4bf 55%, #0369a1);
+}
+
+html[data-theme="light"] body:has(.homepage-theme) .homepage-theme a.bg-slate-950 {
+  background-color: #0f766e;
+  color: #fff;
+}

@@ -1,3 +1,4 @@
+
 body:has(.blog-manager-theme) {
   color: #e8eef8;
   background: #070e1a;
@@ -590,6 +591,8 @@ body:has(.blog-manager-theme) > main#main-content {
   color: #54d2c8;
 }
 
+/* Responsive layouts */
+
 @media (max-width: 850px) {
   .bm-featured-summary,
   .bm-assets-layout {
@@ -642,4 +645,355 @@ body:has(.blog-manager-theme) > main#main-content {
     grid-column: 3;
     grid-row: 1;
   }
+}
+
+/* =========================================================
+   LIGHT THEME
+   Scoped to Blog Manager to avoid affecting other admin pages.
+   ========================================================= */
+
+html[data-theme="light"] .blog-manager-theme {
+  --bm-accent: #168c84;
+  color: #172338;
+  background: #f5f7fb;
+  color-scheme: light;
+}
+
+html[data-theme="light"] body:has(.blog-manager-theme),
+html[data-theme="light"] body:has(.blog-manager-theme) > main#main-content {
+  color: #172338;
+  background: #f5f7fb;
+}
+
+/* Page heading */
+
+html[data-theme="light"] .blog-manager-theme .sm-page-heading {
+  color: #172338;
+}
+
+html[data-theme="light"] .blog-manager-theme .sm-page-heading h1 {
+  color: #172338;
+}
+
+html[data-theme="light"] .blog-manager-theme .sm-page-heading p {
+  color: #64748b;
+}
+
+/* Main panels */
+
+html[data-theme="light"] .blog-manager-theme :is(
+  .bm-featured-panel,
+  .bm-editor-card
+) {
+  border-color: #e3e8f1;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgb(31 47 77 / 3%);
+}
+
+/* Featured post controls */
+
+html[data-theme="light"] .blog-manager-theme .bm-featured-control {
+  border-bottom-color: #e5eaf2;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-featured-summary h3 {
+  color: #172338;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-featured-summary p {
+  color: #64748b;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-featured-summary small {
+  color: #168c84;
+}
+
+/* Editor headings */
+
+html[data-theme="light"] .blog-manager-theme .bm-editor-heading h3 {
+  color: #172338;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-editor-heading p:last-child {
+  color: #64748b;
+}
+
+/* Form fields */
+
+html[data-theme="light"] .blog-manager-theme .bm-field {
+  color: #52627a;
+}
+
+html[data-theme="light"] .blog-manager-theme :is(
+  .bm-field input,
+  .bm-field textarea,
+  .bm-field select
+) {
+  border-color: #dfe6ef;
+  color: #26364d;
+  background: #ffffff;
+  color-scheme: light;
+}
+
+html[data-theme="light"] .blog-manager-theme :is(
+  .bm-field input,
+  .bm-field textarea,
+  .bm-field select
+):focus {
+  border-color: #168c84;
+  box-shadow: 0 0 0 3px rgb(22 140 132 / 10%);
+}
+
+html[data-theme="light"] .blog-manager-theme :is(
+  .bm-field input,
+  .bm-field textarea
+)::placeholder {
+  color: #94a3b8;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-field select option {
+  color: #26364d;
+  background: #ffffff;
+}
+
+/* State controls */
+
+html[data-theme="light"] .blog-manager-theme .bm-state-controls {
+  border-color: #e3e8f1;
+  background: #f8fafc;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-state-controls strong {
+  color: #26364d;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-state-controls small {
+  color: #718096;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-state-controls input {
+  accent-color: #168c84;
+}
+
+/* Status labels */
+
+html[data-theme="light"] .blog-manager-theme .bm-status {
+  border-color: #f0d9a7;
+  color: #94620d;
+  background: #fff8e8;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-status.is-published {
+  border-color: #a9dfc9;
+  color: #147a59;
+  background: #eaf8f1;
+}
+
+/* Asset upload area */
+
+html[data-theme="light"] .blog-manager-theme .bm-upload-box {
+  border-color: #cbd9e8;
+  background: #f8fafc;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-upload-box > small {
+  color: #718096;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-upload-button {
+  border-color: #b8dcd7;
+  color: #11786f;
+  background: #edf9f7;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-upload-button:hover {
+  border-color: #168c84;
+  background: #e2f5f1;
+}
+
+html[data-theme="light"] .blog-manager-theme :is(
+  .bm-featured-art,
+  .bm-post-cover,
+  .bm-cover-preview
+) {
+  border-color: #dfe6ef;
+  background: #f2f5f9;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-art-placeholder {
+  color: #168c84;
+  background:
+    radial-gradient(circle at 50% 45%, rgb(22 140 132 / 10%), transparent 45%),
+    linear-gradient(135deg, #edf5f8, #e8eef5);
+}
+
+/* Attachments and resource rows */
+
+html[data-theme="light"] .blog-manager-theme .bm-attachments {
+  border-top-color: #e3e8f1;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-resource-row {
+  border-color: #e3e8f1;
+  background: #f8fafc;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-resource-row > svg {
+  color: #168c84;
+}
+
+/* Search toolbar */
+
+html[data-theme="light"] .blog-manager-theme .bm-post-toolbar {
+  border-color: #e3e8f1;
+  background: #ffffff;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-search {
+  border-color: #dfe6ef;
+  background: #f8fafc;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-search svg {
+  color: #718096;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-search input {
+  color: #26364d;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-search input::placeholder {
+  color: #94a3b8;
+}
+
+/* Category filters */
+
+html[data-theme="light"] .blog-manager-theme .bm-category-filters button {
+  border-color: #dfe6ef;
+  color: #64748b;
+  background: #f8fafc;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-category-filters button:hover,
+html[data-theme="light"] .blog-manager-theme .bm-category-filters button.is-active {
+  border-color: #a9dcd5;
+  color: #11786f;
+  background: #eaf8f5;
+}
+
+/* Post cards */
+
+html[data-theme="light"] .blog-manager-theme .bm-post-card {
+  border-color: #e3e8f1;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgb(31 47 77 / 3%);
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-post-card.is-featured {
+  border-color: #a9dcd5;
+  box-shadow:
+    0 0 0 1px rgb(22 140 132 / 7%),
+    0 8px 22px rgb(31 47 77 / 5%);
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-post-cover {
+  border-bottom-color: #e3e8f1;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-post-meta span {
+  color: #168c84;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-post-meta time {
+  color: #8290a3;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-post-card-body h3 {
+  color: #172338;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-post-excerpt {
+  color: #64748b;
+}
+
+/* Featured label */
+
+html[data-theme="light"] .blog-manager-theme .bm-featured-label {
+  border-color: #b8dcd7;
+  color: #11786f;
+  background: rgb(255 255 255 / 94%);
+}
+
+/* Post card icon actions */
+
+html[data-theme="light"] .blog-manager-theme .bm-card-icon-actions .sm-icon-button {
+  border-color: #dfe6ef;
+  color: #52627a;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 1px 4px rgb(31 47 77 / 8%);
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-card-icon-actions .sm-icon-button:hover {
+  border-color: #a9dcd5;
+  color: #11786f;
+  background: #edf9f7;
+}
+
+/* Tags */
+
+html[data-theme="light"] .blog-manager-theme .bm-tags span {
+  border-color: #e3e8f1;
+  color: #64748b;
+  background: #f5f7fb;
+}
+
+/* Post card footer */
+
+html[data-theme="light"] .blog-manager-theme .bm-post-card-footer {
+  border-top-color: #e8edf4;
+  color: #718096;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-post-card-footer button {
+  border-color: #cfe5e1;
+  color: #11786f;
+  background: #f0f9f7;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-post-card-footer button:hover {
+  border-color: #168c84;
+  background: #e4f5f1;
+}
+
+/* Resource vault */
+
+html[data-theme="light"] .blog-manager-theme .bm-vault-actions {
+  border-color: #e3e8f1;
+  background: #f8fafc;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-vault-actions > span {
+  color: #64748b;
+}
+
+/* Footer note */
+
+html[data-theme="light"] .blog-manager-theme .bm-footer-note {
+  color: #718096;
+}
+
+html[data-theme="light"] .blog-manager-theme .bm-footer-note svg {
+  color: #168c84;
+}
+
+/* Keyboard focus visibility */
+
+html[data-theme="light"] .blog-manager-theme :is(
+  .bm-category-filters button,
+  .bm-upload-button,
+  .bm-post-card-footer button,
+  .bm-card-icon-actions .sm-icon-button
+):focus-visible {
+  outline: 2px solid #168c84;
+  outline-offset: 2px;
 }

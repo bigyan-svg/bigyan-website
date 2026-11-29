@@ -365,6 +365,46 @@
   font-size: 0.8rem;
 }
 
+@media screen {
+  html[data-theme="light"] .cv-theme {
+    color-scheme: light;
+    color: #1e293b;
+    background: radial-gradient(ellipse at 12% 0%, rgb(13 148 136 / 8%), transparent 35rem), #f8fafc;
+  }
+
+  html[data-theme="light"] .cv-theme :is(.cv-header, .cv-section, .cv-reference-card, .cv-contact-item) {
+    border-color: #d7e1eb;
+    background: #fff;
+    box-shadow: 0 12px 32px rgb(15 23 42 / 6%);
+  }
+
+  html[data-theme="light"] .cv-theme :is(.cv-header h1, .cv-section-heading h2, .cv-reference-card h2, .cv-entry h3, .cv-skill-group h3) {
+    color: #0f172a;
+  }
+
+  html[data-theme="light"] .cv-theme :is(.cv-summary, .cv-entry-summary, .cv-entry-detail, .cv-entry-period, .cv-contact-item, .cv-skill-group p, .cv-language-list li, .cv-reference-card p, .cv-detail-list, .cv-footer) {
+    color: #475569;
+  }
+
+  html[data-theme="light"] .cv-theme :is(.cv-title, .cv-eyebrow, .cv-back-link, .cv-project-links a, .cv-footer a, .cv-entry-organization, .cv-skill-group h3, .cv-language-list strong) {
+    color: #0f766e;
+  }
+
+  html[data-theme="light"] .cv-theme :is(.cv-contact-item svg, .cv-section-heading svg, .cv-reference-card > svg, .cv-detail-list li::marker) {
+    color: #0f766e;
+  }
+
+  html[data-theme="light"] .cv-theme :is(.cv-contact-grid .cv-contact-item, .cv-section-heading, .cv-entry + .cv-entry, .cv-skill-group) {
+    border-color: #e2e8f0;
+  }
+
+  html[data-theme="light"] .cv-theme .cv-download-button {
+    border-color: #0f766e;
+    color: #fff;
+    background: #0f766e;
+  }
+}
+
 @media (max-width: 760px) {
   .cv-header {
     flex-direction: column;

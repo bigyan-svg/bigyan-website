@@ -1148,3 +1148,164 @@ body:has(.contact-theme) > footer a[class*="bg-sky-600"] {
     font-size: 1.05rem;
   }
 }
+
+html[data-theme="light"]:has(.contact-theme) {
+  color-scheme: light;
+  background: #f1f5f9;
+  scrollbar-color: #94a3b8 #e2e8f0;
+}
+
+html[data-theme="light"] body:has(.contact-theme) {
+  background: #f8fafc;
+  color: #1e293b;
+}
+
+html[data-theme="light"] body:has(.contact-theme)::before,
+html[data-theme="light"] body:has(.contact-theme)::after {
+  background-image: none;
+  opacity: 0;
+}
+
+html[data-theme="light"] body:has(.contact-theme) > header,
+html[data-theme="light"] body:has(.contact-theme) > header > div:first-child,
+html[data-theme="light"] body:has(.contact-theme) > footer {
+  border-color: #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] body:has(.contact-theme) > header :is(.text-slate-900, .text-slate-950, .text-slate-600, .text-slate-700),
+html[data-theme="light"] body:has(.contact-theme) > footer :is(.text-slate-950, .text-slate-900, .text-slate-600, .text-slate-500) {
+  color: #334155;
+}
+
+html[data-theme="light"] body:has(.contact-theme) > header a[aria-current="page"] {
+  color: #0f766e;
+}
+
+html[data-theme="light"] body:has(.contact-theme) > header a[aria-current="page"]::after {
+  background: #0f766e;
+  box-shadow: none;
+}
+
+html[data-theme="light"] body:has(.contact-theme) > header a[class*="bg-sky-600"],
+html[data-theme="light"] body:has(.contact-theme) > footer a[class*="bg-sky-600"] {
+  border-color: #0f766e;
+  background: #0f766e;
+  color: #fff;
+}
+
+html[data-theme="light"] body:has(.contact-theme) > header a[class*="bg-sky-600"]:hover {
+  background: #115e59;
+}
+
+html[data-theme="light"] body:has(.contact-theme) > header button,
+html[data-theme="light"] body:has(.contact-theme) > header #mobile-primary-navigation,
+html[data-theme="light"] body:has(.contact-theme) > header > div:first-child span[class*="bg-sky-50"] {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+}
+
+html[data-theme="light"] body:has(.contact-theme) > header a span[class*="bg-linear-to-br"] {
+  border-color: #99f6e4;
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+html[data-theme="light"] .contact-theme {
+  color: #1e293b;
+}
+
+html[data-theme="light"] .contact-theme :is(.contact-hero, .contact-card, .contact-form-card, .contact-aside-card, .contact-process-card, .contact-extra-card) {
+  border-color: #d7e1eb;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] .contact-theme :is(.contact-hero h1, .contact-card-heading h2, .contact-form-heading h2, .contact-aside-card h3, .contact-process-heading h2, .contact-process-card h3, .contact-extra-resources h2, .contact-extra-card > strong, .contact-success h3) {
+  color: #0f172a;
+}
+
+html[data-theme="light"] .contact-theme :is(.contact-hero-description, .contact-detail-copy > span, .contact-detail-copy > p, .contact-aside-card > div:last-child > p:last-child, .contact-form-heading > div > p:last-child, .contact-topic-fieldset legend, .contact-field > label, .contact-field label .contact-optional, .contact-message-label-row > label, .contact-message-label-row > span, .contact-form-footer > p, .contact-process-card p, .contact-extra-card > span, .contact-extra-card > small, .contact-success p) {
+  color: #475569;
+}
+
+html[data-theme="light"] .contact-theme :is(.contact-back-link, .contact-eyebrow, .contact-section-kicker, .contact-hero h1 span, .contact-response-note, .contact-detail-icon, .contact-email-row > a, .contact-aside-icon, .contact-form-heading-icon, .contact-process-card > span, .contact-process-card > strong, .contact-process-download, .contact-booking-link, .contact-extra-card > svg:last-child, .contact-success p strong) {
+  color: #0f766e;
+}
+
+html[data-theme="light"] .contact-theme :is(.contact-section-number, .contact-detail-icon, .contact-aside-icon, .contact-form-heading-icon) {
+  border-color: #99f6e4;
+  background: #f0fdfa;
+}
+
+html[data-theme="light"] .contact-theme :is(.contact-detail-item, .contact-form-heading, .contact-form-footer) {
+  border-color: #e2e8f0;
+}
+
+html[data-theme="light"] .contact-theme :is(.contact-copy-button, .contact-topic-option, .contact-secondary-button, .contact-booking-slots li) {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+}
+
+html[data-theme="light"] .contact-theme :is(.contact-copy-button:hover, .contact-topic-option:hover, .contact-topic-option.is-active, .contact-secondary-button:hover) {
+  border-color: #5eead4;
+  background: #f0fdfa;
+  color: #115e59;
+}
+
+html[data-theme="light"] .contact-theme :is(.contact-input, .contact-textarea) {
+  border-color: #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+}
+
+html[data-theme="light"] .contact-theme :is(.contact-input, .contact-textarea)::placeholder {
+  color: #64748b;
+}
+
+html[data-theme="light"] .contact-theme :is(.contact-input, .contact-textarea):focus {
+  border-color: #0f766e;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+}
+
+html[data-theme="light"] .contact-theme :is(.contact-submit-button, .contact-process-download) {
+  border-color: #0f766e;
+  background: #0f766e;
+  color: #fff;
+}
+
+html[data-theme="light"] .contact-theme .contact-success {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+html[data-theme="light"] .contact-theme :is(.contact-success-icon, .contact-success h3) {
+  color: #166534;
+}
+
+html[data-theme="light"] .contact-theme .contact-form-error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+html[data-theme="light"] .contact-theme .contact-field-error,
+html[data-theme="light"] .contact-theme .contact-field label span,
+html[data-theme="light"] .contact-theme .contact-message-label-row label span {
+  color: #b91c1c;
+}
+
+html[data-theme="light"] .contact-theme :is(.contact-orbit-label, .contact-orbit-hub) {
+  border-color: #99f6e4;
+  background: #fff;
+  color: #115e59;
+}
+
+html[data-theme="light"] .contact-theme .contact-extra-card > svg:first-child:not(:last-child) {
+  color: #b45309;
+}

@@ -601,3 +601,84 @@ body:has(.admin-login-theme) > main#main-content {
     animation-duration: 1.5s;
   }
 }
+
+/* Light theme */
+html[data-theme="light"] body:has(.admin-login-theme),
+html[data-theme="light"] body:has(.admin-login-theme) > main#main-content {
+  color: #172338;
+  background: #f5f7fb;
+  color-scheme: light;
+}
+html[data-theme="light"] .admin-login-theme {
+  color: #172338;
+  background:
+    radial-gradient(ellipse at 50% 47%, rgb(55 125 246 / 10%), transparent 29rem),
+    linear-gradient(135deg, #eef4fb 0%, #ffffff 53%, #edf3fa 100%);
+}
+html[data-theme="light"] .admin-login-theme::before {
+  opacity: 0.12;
+  background-image:
+    linear-gradient(rgb(37 99 235 / 10%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(37 99 235 / 10%) 1px, transparent 1px);
+}
+html[data-theme="light"] .admin-login-theme::after {
+  border-top-color: rgb(37 99 235 / 12%);
+  background-image:
+    linear-gradient(rgb(37 99 235 / 8%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(37 99 235 / 8%) 1px, transparent 1px);
+}
+html[data-theme="light"] .admin-login-card {
+  border-color: #dce5f0;
+  background: rgb(255 255 255 / 97%);
+  box-shadow: 0 24px 70px rgb(55 75 110 / 16%), 0 0 50px rgb(55 125 246 / 7%);
+}
+html[data-theme="light"] .admin-login-card-header {
+  border-bottom-color: #e6ebf3;
+  background: #f8fafc;
+}
+html[data-theme="light"] .admin-login-brand-mark {
+  border-color: #b9d5ff;
+  color: #286fe8;
+  background: #edf4ff;
+  box-shadow: none;
+}
+html[data-theme="light"] .admin-login-name,
+html[data-theme="light"] .admin-login-brand-copy h1,
+html[data-theme="light"] .admin-login-field label,
+html[data-theme="light"] .admin-login-success h2 {
+  color: #172338;
+}
+html[data-theme="light"] .admin-login-subtitle,
+html[data-theme="light"] .admin-login-intro,
+html[data-theme="light"] .admin-login-note,
+html[data-theme="light"] .admin-login-success p,
+html[data-theme="light"] .admin-login-card-footer span,
+html[data-theme="light"] .admin-login-page-footer {
+  color: #718096;
+}
+html[data-theme="light"] .admin-login-input-wrap {
+  border-color: #dfe6ef;
+  background: #fff;
+}
+html[data-theme="light"] .admin-login-input-wrap:focus-within {
+  border-color: #377df6;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgb(55 125 246 / 10%);
+}
+html[data-theme="light"] .admin-login-input-wrap input {
+  color: #26354a;
+  color-scheme: light;
+}
+html[data-theme="light"] .admin-login-input-wrap input::placeholder {
+  color: #98a5b7;
+}
+html[data-theme="light"] .admin-login-card-footer {
+  border-top-color: #e6ebf3;
+  color: #52627a;
+  background: #f8fafc;
+}
+html[data-theme="light"] .admin-login-error {
+  border-color: #f2c9c5;
+  color: #a4483e;
+  background: #fff6f4;
+}
