@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 
 export const ADMIN_COOKIE_NAME = "portfolio_admin_session";
-export const ADMIN_SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7;
+export const ADMIN_SESSION_INACTIVITY_MS = 1000 * 60 * 15;
 
 function getSessionSecret(): string {
   const secret = process.env.ADMIN_SESSION_SECRET;
@@ -31,9 +31,18 @@ export function verifyAdminCredentials(email: string, password: string): boolean
   );
 }
 
-export function createSessionToken(email: string, sessionVersion = 0): string {
+export function createSessionToken(
+  email: string,
+  sessionVersion = 0,
+  lastActivity = Date.now()
+): string {
   const payload = Buffer.from(
-    JSON.stringify({ email, exp: Date.now() + ADMIN_SESSION_TTL_MS, sessionVersion })
+    JSON.stringify({
+      email,
+      exp: lastActivity + ADMIN_SESSION_INACTIVITY_MS,
+      lastActivity,
+      sessionVersion,
+    })
   ).toString("base64url");
 
   const signature = crypto
@@ -63,9 +72,21 @@ export function verifySessionToken(
   try {
     const decoded = JSON.parse(
       Buffer.from(payload, "base64url").toString("utf8")
-    ) as { email?: string; exp?: number; sessionVersion?: number };
+    ) as {
+      email?: string;
+      exp?: number;
+      lastActivity?: number;
+      sessionVersion?: number;
+    };
 
-    if (!decoded.email || !decoded.exp || Date.now() > decoded.exp) {
+    if (
+      !decoded.email
+      || !decoded.exp
+      || !Number.isSafeInteger(decoded.lastActivity)
+      || decoded.lastActivity! > Date.now()
+      || Date.now() - decoded.lastActivity! > ADMIN_SESSION_INACTIVITY_MS
+      || Date.now() > decoded.exp
+    ) {
       return null;
     }
 
@@ -74,7 +95,10 @@ export function verifySessionToken(
       return null;
     }
 
-    return { email: decoded.email, sessionVersion };
+    return {
+      email: decoded.email,
+      sessionVersion,
+    };
   } catch {
     return null;
   }

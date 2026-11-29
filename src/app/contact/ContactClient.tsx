@@ -22,6 +22,12 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import {
+  FacebookIcon,
+  GitHubIcon,
+  LinkedInIcon,
+  WhatsAppIcon,
+} from "@/components/ui/BrandIcons";
 import "./contact.css";
 
 const INQUIRY_TOPICS = [
@@ -46,12 +52,43 @@ interface ContactApiErrorResponse {
   fieldErrors?: Partial<Omit<FormErrors, "form">>;
 }
 
+function normalizeWhatsAppNumber(phone: string): string | null {
+  const trimmed = phone.trim();
+  if (!trimmed.startsWith("+")) return null;
+  const digits = trimmed.slice(1).replace(/\D/g, "");
+  if (!/^977\d{10}$/.test(digits) && !/^[1-9]\d{7,14}$/.test(digits)) return null;
+  return digits;
+}
+
+function toValidatedHttpsUrl(
+  value: string,
+  allowedHostnames?: readonly string[]
+): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    if (allowedHostnames) {
+      const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
+      if (!allowedHostnames.some((allowed) =>
+        hostname === allowed || hostname.endsWith(`.${allowed}`)
+      )) return null;
+    }
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
 export default function ContactClient({
   profile,
 }: {
   profile: {
     email: string;
     phone: string;
+    github: string;
+    linkedin: string;
     address: string;
     availability: string;
     responseTime: string;
@@ -74,8 +111,24 @@ export default function ContactClient({
   };
 }) {
   const directEmail = profile.email;
-  const visibleLinks = profile.links.filter((item) => item.title.trim() && item.url.trim());
+  const visibleLinks = profile.links.flatMap((item) => {
+    const url = toValidatedHttpsUrl(item.url);
+    return item.title.trim() && url ? [{ ...item, url }] : [];
+  });
   const visibleAssets = profile.assets.filter((item) => item.title.trim() && item.url.trim());
+  const facebookLink = profile.links.find((item) => {
+    const normalizedUrl = toValidatedHttpsUrl(item.url, ["facebook.com"]);
+    return Boolean(
+      normalizedUrl
+      && /facebook/i.test(`${item.platform} ${item.title} ${normalizedUrl}`)
+    );
+  });
+  const facebookUrl = facebookLink
+    ? toValidatedHttpsUrl(facebookLink.url, ["facebook.com"])
+    : null;
+  const linkedInUrl = toValidatedHttpsUrl(profile.linkedin, ["linkedin.com"]);
+  const githubUrl = toValidatedHttpsUrl(profile.github, ["github.com"]);
+  const whatsappNumber = normalizeWhatsAppNumber(profile.phone);
   const [selectedTopic, setSelectedTopic] = useState<InquiryTopic>(
     "Computer Engineering Internship"
   );
@@ -339,6 +392,44 @@ export default function ContactClient({
                   </div>
                 </div>
               </div>
+
+              <div className="contact-social-actions" aria-label="Direct social and contact links">
+                {whatsappNumber && (
+                  <a
+                    className="contact-whatsapp-button"
+                    href={`https://wa.me/${whatsappNumber}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Chat with ${profile.phone} on WhatsApp`}
+                  >
+                    <WhatsAppIcon aria-hidden="true" />
+                    <span>
+                      <small>CHAT ON</small>
+                      <strong>WhatsApp</strong>
+                    </span>
+                  </a>
+                )}
+                <div className="contact-social-icons" aria-label="Social profiles">
+                  <a href={`mailto:${directEmail}`} aria-label={`Send email to ${directEmail}`}>
+                    <Mail aria-hidden="true" />
+                  </a>
+                  {linkedInUrl && (
+                    <a href={linkedInUrl} target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile">
+                      <LinkedInIcon aria-hidden="true" />
+                    </a>
+                  )}
+                  {githubUrl && (
+                    <a href={githubUrl} target="_blank" rel="noopener noreferrer" aria-label="Open GitHub profile">
+                      <GitHubIcon aria-hidden="true" />
+                    </a>
+                  )}
+                  {facebookUrl && (
+                    <a href={facebookUrl} target="_blank" rel="noopener noreferrer" aria-label="Open Facebook profile">
+                      <FacebookIcon aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              </div>
             </section>
 
             {profile.calendar.bookingUrl && (
@@ -584,7 +675,7 @@ export default function ContactClient({
               <p className="contact-section-kicker">CONNECT ELSEWHERE</p>
               <h2>Platforms &amp; collaboration links</h2>
               <div className="contact-extra-grid">{visibleLinks.map((item) => (
-                <a className="contact-extra-card" href={item.url} key={item.id} target="_blank" rel="noreferrer">
+                <a className="contact-extra-card" href={item.url} key={item.id} target="_blank" rel="noopener noreferrer">
                   <span>{item.platform}</span><strong>{item.title}</strong>{item.category && <small>{item.category}</small>}<ExternalLink aria-hidden="true" />
                 </a>
               ))}</div>

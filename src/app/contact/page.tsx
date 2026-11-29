@@ -25,6 +25,8 @@ async function ContactPageContent() {
       profile={{
         email: content.profile.email,
         phone: content.profile.phone,
+        github: content.profile.github,
+        linkedin: content.profile.linkedin,
         address: content.profile.address,
         availability: content.hero.availability,
         responseTime: content.contactStudio.responseTime,

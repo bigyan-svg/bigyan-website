@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import Link from "next/link";
 import {
   Award,
@@ -21,6 +21,11 @@ import {
 } from "lucide-react";
 import "@/app/admin/workspace-sidebar.css";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { isUnmodifiedNavigationClick, useUnsavedChanges } from "@/components/admin/UnsavedChangesProvider";
+import {
+  clearAdminInternalNavigation,
+  markAdminInternalNavigation,
+} from "@/components/admin/AdminSessionLifecycle";
 
 export type AdminNavItem =
   | "overview"
@@ -73,24 +78,43 @@ export default function AdminWorkspaceSidebar({
   name?: string;
   unreadCount?: number;
 }) {
+  const { confirmNavigation, allowNextUnload } = useUnsavedChanges(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
 
   async function signOut() {
     if (isSigningOut) return;
+    if (!confirmNavigation()) return;
     setIsSigningOut(true);
     setLogoutError("");
     try {
-      const response = await fetch("/api/admin/logout", { method: "POST" });
+      const response = await fetch("/api/admin/logout", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+        cache: "no-store",
+      });
       const result = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
       if (!response.ok || !result?.ok) {
         throw new Error(result?.error ?? "Sign out could not be completed.");
       }
+      allowNextUnload();
       window.location.replace("/admin/login");
     } catch (error) {
       setLogoutError(error instanceof Error ? error.message : "Sign out could not be completed.");
       setIsSigningOut(false);
     }
+  }
+
+  function protectNavigation(event: MouseEvent<HTMLAnchorElement>) {
+    if (!isUnmodifiedNavigationClick(event)) return;
+    if (!confirmNavigation()) {
+      clearAdminInternalNavigation();
+      event.preventDefault();
+      return;
+    }
+    markAdminInternalNavigation(event.currentTarget.href);
   }
 
   return (
@@ -100,14 +124,14 @@ export default function AdminWorkspaceSidebar({
         <a href="/" target="_blank" rel="noreferrer">View live portfolio<ArrowUpRight aria-hidden="true" /></a>
       </div>
       <aside className="admin-workspace-sidebar">
-        <Link href="/admin" className="aws-brand">
+        <Link href="/admin" className="aws-brand" onClick={protectNavigation}>
           <span className="aws-brand-mark">BS</span>
           <span><strong>Admin Control Center</strong><small>Portfolio CMS</small></span>
         </Link>
         <p className="aws-nav-label">WORKSPACE</p>
         <nav className="aws-nav" aria-label="Admin workspace">
           {NAV_ITEMS.map(({ id, label, href, icon: Icon }) => (
-            <Link href={href} key={id} aria-current={activeItem === id ? "page" : undefined}>
+            <Link href={href} key={id} aria-current={activeItem === id ? "page" : undefined} onClick={protectNavigation}>
               <Icon aria-hidden="true" />
               <span>{label}</span>
               {id === "inbox" && unreadCount > 0 && <span className="aws-nav-count">{unreadCount}</span>}

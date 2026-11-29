@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
   type FormEvent,
@@ -37,6 +38,8 @@ import NextImage from "next/image";
 import { useRouter } from "next/navigation";
 import AdminWorkspaceSidebar, { type AdminNavItem } from "@/components/admin/AdminWorkspaceSidebar";
 import CloudinaryUrlField, { type UploadedMediaAsset } from "@/components/admin/CloudinaryUrlField";
+import { useUnsavedChanges } from "@/components/admin/UnsavedChangesProvider";
+import { markAdminInternalNavigation } from "@/components/admin/AdminSessionLifecycle";
 import "@/app/admin/dashboard.css";
 
 const CMS_SECTIONS = [
@@ -193,6 +196,23 @@ function toBlogPayload(form: BlogForm) {
   };
 }
 
+function blogFormFromPost(post: BlogPost): BlogForm {
+  return {
+    id: post.id,
+    slug: post.slug,
+    title: post.title,
+    category: post.category,
+    excerpt: post.excerpt,
+    content: post.content,
+    readTime: post.readTime,
+    featured: post.featured,
+    published: post.published,
+    publishedAt: post.publishedAt,
+    tags: post.tags.join(", "),
+    takeaways: post.takeaways.join("\n"),
+  };
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -231,9 +251,19 @@ export default function AdminDashboard({
   const [mediaKind, setMediaKind] = useState<"image" | "video" | "document">("image");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [blogForm, setBlogForm] = useState<BlogForm>(EMPTY_BLOG_FORM);
+  const [blogFormBaseline, setBlogFormBaseline] = useState<BlogForm>(EMPTY_BLOG_FORM);
   const [search, setSearch] = useState("");
 
+  const dataRef = useRef(data);
+  const activeSectionRef = useRef(activeSection);
+  const sectionTextRef = useRef(sectionText);
+  const selectedFileRef = useRef(selectedFile);
+  const blogFormRef = useRef(blogForm);
   const selectedSection = CMS_SECTIONS.find((section) => section.id === activeSection);
+  const savedSectionText = data ? JSON.stringify(data.content[activeSection], null, 2) : "";
+  const sectionIsDirty = Boolean(data && sectionText !== savedSectionText);
+  const blogFormIsDirty = JSON.stringify(blogForm) !== JSON.stringify(blogFormBaseline);
+  const { confirmNavigation } = useUnsavedChanges(sectionIsDirty || selectedFile !== null || blogFormIsDirty);
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
@@ -254,14 +284,33 @@ export default function AdminDashboard({
         inquiries: result.inquiries,
         media: result.media,
       };
+      const currentSection = activeSectionRef.current;
+      const currentSectionText = sectionTextRef.current;
+      const currentData = dataRef.current;
+      const previousSavedText = currentData
+        ? JSON.stringify(currentData.content[currentSection], null, 2)
+        : null;
+      const nextSectionText = previousSavedText !== null && currentSectionText !== previousSavedText
+        ? currentSectionText
+        : JSON.stringify(nextData.content[currentSection], null, 2);
+      dataRef.current = nextData;
+      sectionTextRef.current = nextSectionText;
       setData(nextData);
-      setSectionText(JSON.stringify(nextData.content[activeSection], null, 2));
+      setSectionText(nextSectionText);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Dashboard data could not be loaded.");
     } finally {
       setIsLoading(false);
     }
-  }, [activeSection]);
+  }, []);
+
+  useEffect(() => {
+    dataRef.current = data;
+    activeSectionRef.current = activeSection;
+    sectionTextRef.current = sectionText;
+    selectedFileRef.current = selectedFile;
+    blogFormRef.current = blogForm;
+  }, [data, activeSection, sectionText, selectedFile, blogForm]);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -270,8 +319,21 @@ export default function AdminDashboard({
   }, [loadData]);
 
   function selectSection(section: CmsSection) {
+    const currentSection = activeSectionRef.current;
+    const currentData = dataRef.current;
+    if (section === currentSection || !confirmNavigation()) return;
+    const nextText = currentData ? JSON.stringify(currentData.content[section], null, 2) : "";
+    activeSectionRef.current = section;
+    sectionTextRef.current = nextText;
+    selectedFileRef.current = null;
     setActiveSection(section);
-    if (data) setSectionText(JSON.stringify(data.content[section], null, 2));
+    setSectionText(nextText);
+    setSelectedFile(null);
+  }
+
+  function updateSectionText(text: string) {
+    sectionTextRef.current = text;
+    setSectionText(text);
   }
 
   function getSectionUrl(field: string): string {
@@ -298,15 +360,17 @@ export default function AdminDashboard({
       return;
     }
 
-    setSectionText(JSON.stringify({ ...sectionData, [field]: value }, null, 2));
+    updateSectionText(JSON.stringify({ ...sectionData, [field]: value }, null, 2));
     setError("");
     setMessage("");
   }
 
   function trackUploadedMedia(asset: UploadedMediaAsset) {
-    setData((current) => current
-      ? { ...current, media: [asset, ...current.media.filter((item) => item.id !== asset.id)] }
-      : current);
+    const current = dataRef.current;
+    if (!current) return;
+    const nextData = { ...current, media: [asset, ...current.media.filter((item) => item.id !== asset.id)] };
+    dataRef.current = nextData;
+    setData(nextData);
   }
 
   const publishedPosts = data?.blogPosts.filter((post) => post.published).length ?? 0;
@@ -321,26 +385,38 @@ export default function AdminDashboard({
 
   function chooseTab(tab: DashboardTab) {
     if (tab === "projects") {
+      if (!confirmNavigation()) return;
+      markAdminInternalNavigation("/admin/projects");
       router.push("/admin/projects");
       return;
     }
     if (tab === "skills") {
+      if (!confirmNavigation()) return;
+      markAdminInternalNavigation("/admin/skills");
       router.push("/admin/skills");
       return;
     }
     if (tab === "experience") {
+      if (!confirmNavigation()) return;
+      markAdminInternalNavigation("/admin/experience");
       router.push("/admin/experience");
       return;
     }
     if (tab === "education") {
+      if (!confirmNavigation()) return;
+      markAdminInternalNavigation("/admin/education");
       router.push("/admin/education");
       return;
     }
     if (tab === "blog") {
+      if (!confirmNavigation()) return;
+      markAdminInternalNavigation("/admin/blog");
       router.push("/admin/blog");
       return;
     }
     if (tab === "inbox") {
+      if (!confirmNavigation()) return;
+      markAdminInternalNavigation("/admin/contact");
       router.push("/admin/contact");
       return;
     }
@@ -349,15 +425,33 @@ export default function AdminDashboard({
     setError("");
   }
 
+  function setCurrentBlogForm(nextForm: BlogForm) {
+    blogFormRef.current = nextForm;
+    setBlogForm(nextForm);
+  }
+
+  function changeBlogForm(nextForm: BlogForm) {
+    if (isSaving || !confirmNavigation()) return false;
+    setCurrentBlogForm(nextForm);
+    setBlogFormBaseline(nextForm);
+    return true;
+  }
+
+  function updateBlogForm(patch: Partial<BlogForm>) {
+    setCurrentBlogForm({ ...blogFormRef.current, ...patch });
+  }
+
   async function saveSection(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const submittedSection = activeSectionRef.current;
+    const submittedText = sectionTextRef.current;
     setIsSaving(true);
     setMessage("");
     setError("");
     try {
       let sectionData: unknown;
       try {
-        sectionData = JSON.parse(sectionText);
+        sectionData = JSON.parse(submittedText);
       } catch {
         throw new Error("The editor contains invalid JSON. Correct it before saving.");
       }
@@ -365,11 +459,28 @@ export default function AdminDashboard({
       const response = await fetch("/api/admin/cms", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ section: activeSection, data: sectionData }),
+        body: JSON.stringify({ section: submittedSection, data: sectionData }),
       });
       const result = (await response.json().catch(() => null)) as ApiResponse<unknown> | null;
       if (!response.ok || !result?.ok) throw new Error(result?.error ?? "Content could not be saved.");
-      setMessage(`${selectedSection?.label ?? "Content"} saved and published.`);
+      const currentData = dataRef.current;
+      if (currentData) {
+        const nextData = {
+          ...currentData,
+          content: { ...currentData.content, [submittedSection]: sectionData },
+        };
+        dataRef.current = nextData;
+        setData(nextData);
+        if (
+          activeSectionRef.current === submittedSection
+          && sectionTextRef.current === submittedText
+        ) {
+          const normalizedText = JSON.stringify(sectionData, null, 2);
+          sectionTextRef.current = normalizedText;
+          setSectionText(normalizedText);
+        }
+      }
+      setMessage(`${CMS_SECTIONS.find((section) => section.id === submittedSection)?.label ?? "Content"} saved and published.`);
       await loadData();
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "Content could not be saved.");
@@ -380,7 +491,8 @@ export default function AdminDashboard({
 
   async function uploadMedia(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedFile) {
+    const uploadedFile = selectedFileRef.current;
+    if (!uploadedFile) {
       setError("Choose a file before uploading.");
       return;
     }
@@ -388,13 +500,16 @@ export default function AdminDashboard({
     setError("");
     setMessage("");
     const formData = new FormData();
-    formData.set("file", selectedFile);
+    formData.set("file", uploadedFile);
     formData.set("kind", mediaKind);
     try {
       const response = await fetch("/api/admin/media", { method: "POST", body: formData });
       const result = (await response.json().catch(() => null)) as ApiResponse<unknown> | null;
       if (!response.ok || !result?.ok) throw new Error(result?.error ?? "Upload failed.");
-      setSelectedFile(null);
+      if (selectedFileRef.current === uploadedFile) {
+        selectedFileRef.current = null;
+        setSelectedFile(null);
+      }
       setMessage("File uploaded to the media library.");
       await loadData();
     } catch (uploadError) {
@@ -439,24 +554,33 @@ export default function AdminDashboard({
 
   async function saveBlogPost(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const submittedForm = { ...blogFormRef.current };
     setIsSaving(true);
     setError("");
     setMessage("");
-    const payload = toBlogPayload(blogForm);
+    const payload = toBlogPayload(submittedForm);
     try {
-      const editing = Boolean(blogForm.id);
+      const editing = Boolean(submittedForm.id);
       const response = await fetch("/api/admin/cms", {
         method: editing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
           editing
-            ? { kind: "blog", id: blogForm.id, data: payload }
+            ? { kind: "blog", id: submittedForm.id, data: payload }
             : payload
         ),
       });
       const result = (await response.json().catch(() => null)) as ApiResponse<unknown> | null;
-      if (!response.ok || !result?.ok) throw new Error(result?.error ?? "Blog post could not be saved.");
-      setBlogForm(EMPTY_BLOG_FORM);
+      if (!response.ok || !result?.ok || !result.post) throw new Error(result?.error ?? "Blog post could not be saved.");
+      const savedForm = blogFormFromPost(result.post);
+      if (JSON.stringify(blogFormRef.current) === JSON.stringify(submittedForm)) {
+        setCurrentBlogForm(EMPTY_BLOG_FORM);
+        setBlogFormBaseline(EMPTY_BLOG_FORM);
+      } else {
+        const latestForm = blogFormRef.current.id ? blogFormRef.current : { ...blogFormRef.current, id: result.post.id };
+        setCurrentBlogForm(latestForm);
+        setBlogFormBaseline(savedForm);
+      }
       setMessage(editing ? "Blog post updated." : "Blog post created.");
       await loadData();
     } catch (saveError) {
@@ -467,20 +591,7 @@ export default function AdminDashboard({
   }
 
   function editBlogPost(post: BlogPost) {
-    setBlogForm({
-      id: post.id,
-      slug: post.slug,
-      title: post.title,
-      category: post.category,
-      excerpt: post.excerpt,
-      content: post.content,
-      readTime: post.readTime,
-      featured: post.featured,
-      published: post.published,
-      publishedAt: post.publishedAt,
-      tags: post.tags.join(", "),
-      takeaways: post.takeaways.join("\n"),
-    });
+    if (!changeBlogForm(blogFormFromPost(post))) return;
     document.getElementById("admin-blog-editor")?.scrollIntoView({ behavior: "smooth" });
   }
 
@@ -549,7 +660,9 @@ export default function AdminDashboard({
   }
 
   function updateFile(event: ChangeEvent<HTMLInputElement>) {
-    setSelectedFile(event.target.files?.[0] ?? null);
+    const file = event.target.files?.[0] ?? null;
+    selectedFileRef.current = file;
+    setSelectedFile(file);
   }
 
   const activeTitle =
@@ -680,14 +793,14 @@ export default function AdminDashboard({
                   className="admin-code-editor"
                   spellCheck={false}
                   value={sectionText}
-                  onChange={(event) => setSectionText(event.target.value)}
+                onChange={(event) => updateSectionText(event.target.value)}
                   aria-describedby="cms-editor-help"
                 />
                 <p id="cms-editor-help" className="admin-field-help">
                   Keep the JSON structure intact. Saving validates values before they appear on the public site.
                 </p>
                 <div className="admin-form-actions">
-                  <button type="button" className="admin-button admin-button-secondary" onClick={() => setSectionText(JSON.stringify(data.content[activeSection], null, 2))}>Discard changes</button>
+                  <button type="button" className="admin-button admin-button-secondary" onClick={() => updateSectionText(JSON.stringify(data.content[activeSection], null, 2))}>Discard changes</button>
                   <button type="submit" className="admin-button admin-button-primary" disabled={isSaving}><Save aria-hidden="true" />{isSaving ? "Saving…" : "Save and publish"}</button>
                 </div>
               </form>
@@ -738,19 +851,19 @@ export default function AdminDashboard({
               <form id="admin-blog-editor" className="admin-card admin-blog-form" onSubmit={(event) => void saveBlogPost(event)}>
                 <div className="admin-card-heading"><div><h2>{blogForm.id ? "Edit article" : "Create article"}</h2><p>Write and manage technical blog content.</p></div><BookOpen aria-hidden="true" /></div>
                 <div className="admin-form-grid">
-                  <label className="admin-field"><span>Title</span><input required maxLength={300} value={blogForm.title} onChange={(event) => setBlogForm({ ...blogForm, title: event.target.value })} /></label>
-                  <label className="admin-field"><span>URL slug</span><input required maxLength={120} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={blogForm.slug} onChange={(event) => setBlogForm({ ...blogForm, slug: event.target.value })} /></label>
-                  <label className="admin-field"><span>Category</span><input required maxLength={120} value={blogForm.category} onChange={(event) => setBlogForm({ ...blogForm, category: event.target.value })} /></label>
-                  <label className="admin-field"><span>Reading time</span><input required maxLength={40} value={blogForm.readTime} onChange={(event) => setBlogForm({ ...blogForm, readTime: event.target.value })} /></label>
-                  <label className="admin-field admin-field-wide"><span>Excerpt</span><textarea required maxLength={3000} rows={2} value={blogForm.excerpt} onChange={(event) => setBlogForm({ ...blogForm, excerpt: event.target.value })} /></label>
-                  <label className="admin-field admin-field-wide"><span>Article content</span><textarea required maxLength={50000} rows={8} value={blogForm.content} onChange={(event) => setBlogForm({ ...blogForm, content: event.target.value })} /></label>
-                  <label className="admin-field admin-field-wide"><span>Tags (comma-separated)</span><input value={blogForm.tags} onChange={(event) => setBlogForm({ ...blogForm, tags: event.target.value })} /></label>
-                  <label className="admin-field admin-field-wide"><span>Takeaways (one per line)</span><textarea rows={3} value={blogForm.takeaways} onChange={(event) => setBlogForm({ ...blogForm, takeaways: event.target.value })} /></label>
-                  <label className="admin-checkbox"><input type="checkbox" checked={blogForm.featured} onChange={(event) => setBlogForm({ ...blogForm, featured: event.target.checked })} /><span>Feature this article</span></label>
-                  <label className="admin-checkbox"><input type="checkbox" checked={blogForm.published} onChange={(event) => setBlogForm({ ...blogForm, published: event.target.checked })} /><span>Publish immediately</span></label>
+                  <label className="admin-field"><span>Title</span><input required maxLength={300} value={blogForm.title} onChange={(event) => updateBlogForm({ title: event.target.value })} /></label>
+                  <label className="admin-field"><span>URL slug</span><input required maxLength={120} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={blogForm.slug} onChange={(event) => updateBlogForm({ slug: event.target.value })} /></label>
+                  <label className="admin-field"><span>Category</span><input required maxLength={120} value={blogForm.category} onChange={(event) => updateBlogForm({ category: event.target.value })} /></label>
+                  <label className="admin-field"><span>Reading time</span><input required maxLength={40} value={blogForm.readTime} onChange={(event) => updateBlogForm({ readTime: event.target.value })} /></label>
+                  <label className="admin-field admin-field-wide"><span>Excerpt</span><textarea required maxLength={3000} rows={2} value={blogForm.excerpt} onChange={(event) => updateBlogForm({ excerpt: event.target.value })} /></label>
+                  <label className="admin-field admin-field-wide"><span>Article content</span><textarea required maxLength={50000} rows={8} value={blogForm.content} onChange={(event) => updateBlogForm({ content: event.target.value })} /></label>
+                  <label className="admin-field admin-field-wide"><span>Tags (comma-separated)</span><input value={blogForm.tags} onChange={(event) => updateBlogForm({ tags: event.target.value })} /></label>
+                  <label className="admin-field admin-field-wide"><span>Takeaways (one per line)</span><textarea rows={3} value={blogForm.takeaways} onChange={(event) => updateBlogForm({ takeaways: event.target.value })} /></label>
+                  <label className="admin-checkbox"><input type="checkbox" checked={blogForm.featured} onChange={(event) => updateBlogForm({ featured: event.target.checked })} /><span>Feature this article</span></label>
+                  <label className="admin-checkbox"><input type="checkbox" checked={blogForm.published} onChange={(event) => updateBlogForm({ published: event.target.checked })} /><span>Publish immediately</span></label>
                 </div>
                 <div className="admin-form-actions">
-                  {blogForm.id && <button type="button" className="admin-button admin-button-secondary" onClick={() => setBlogForm(EMPTY_BLOG_FORM)}>Cancel editing</button>}
+                  {blogForm.id && <button type="button" className="admin-button admin-button-secondary" onClick={() => changeBlogForm(EMPTY_BLOG_FORM)}>Cancel editing</button>}
                   <button type="submit" className="admin-button admin-button-primary" disabled={isSaving}><Save aria-hidden="true" />{isSaving ? "Saving…" : blogForm.id ? "Save changes" : "Create article"}</button>
                 </div>
               </form>

@@ -9,7 +9,7 @@ type AdminSearchParams = Promise<{ tab?: string; section?: string }>;
 
 async function AdminAccess({ searchParams }: { searchParams: AdminSearchParams }) {
   await connection();
-  if (!(await isAdminAuthenticated())) redirect("/admin/login");
+  if (!(await isAdminAuthenticated())) redirect("/admin/login?reason=inactive");
 
   const params = await searchParams;
   const initialTab = params.tab === "content" || params.tab === "media" ? params.tab : "overview";

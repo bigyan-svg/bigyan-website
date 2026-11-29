@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import {
   ArrowUpRight,
@@ -21,6 +21,7 @@ import "@/app/admin/skills/skills-manager.css";
 import "@/app/admin/blog/blog-manager.css";
 import AdminWorkspaceSidebar from "@/components/admin/AdminWorkspaceSidebar";
 import CloudinaryUrlField, { type UploadedMediaAsset } from "@/components/admin/CloudinaryUrlField";
+import { useUnsavedChanges } from "@/components/admin/UnsavedChangesProvider";
 
 interface BlogPost {
   id: string;
@@ -130,6 +131,25 @@ function cloneStudio(studio: BlogStudio): BlogStudio {
   };
 }
 
+function blogFormFromPost(post: BlogPost, metadata?: BlogPostMetadata): BlogForm {
+  return {
+    id: post.id,
+    slug: post.slug,
+    title: post.title,
+    category: post.category,
+    excerpt: post.excerpt,
+    content: post.content,
+    readTime: post.readTime,
+    featured: post.featured,
+    published: post.published,
+    publishedAt: post.publishedAt,
+    tags: post.tags.join(", "),
+    takeaways: post.takeaways.join("\n"),
+    coverImageUrl: metadata?.coverImageUrl ?? "",
+    attachments: metadata?.attachments.map((item) => ({ ...item })) ?? [],
+  };
+}
+
 function isValidMediaUrl(value: string) {
   if (value.startsWith("/") && !value.startsWith("//")) return true;
   try {
@@ -176,7 +196,10 @@ export default function BlogManager() {
   const [studio, setStudio] = useState<BlogStudio>(EMPTY_STUDIO);
   const [media, setMedia] = useState<MediaAsset[]>([]);
   const [form, setForm] = useState<BlogForm>(EMPTY_FORM);
+  const [formBaseline, setFormBaseline] = useState<BlogForm>(EMPTY_FORM);
   const [featuredSelection, setFeaturedSelection] = useState("");
+  const [savedFeaturedSelection, setSavedFeaturedSelection] = useState("");
+  const [savedResources, setSavedResources] = useState<BlogResource[]>([]);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [loading, setLoading] = useState(true);
@@ -185,10 +208,19 @@ export default function BlogManager() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [lastSaved, setLastSaved] = useState("");
+  const formRef = useRef(form);
+  const studioRef = useRef(studio);
+  const savedResourcesRef = useRef(savedResources);
+  const featuredSelectionRef = useRef(featuredSelection);
+  const savedFeaturedSelectionRef = useRef(savedFeaturedSelection);
+
+  const articleIsDirty = loaded && JSON.stringify(form) !== JSON.stringify(formBaseline);
+  const featuredIsDirty = loaded && featuredSelection !== savedFeaturedSelection;
+  const resourcesAreDirty = loaded && JSON.stringify(studio.resources) !== JSON.stringify(savedResources);
+  const { confirmNavigation } = useUnsavedChanges(articleIsDirty || featuredIsDirty || resourcesAreDirty);
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    setLoaded(false);
     setError("");
     try {
       const response = await fetch("/api/admin/cms", { cache: "no-store" });
@@ -203,9 +235,23 @@ export default function BlogManager() {
       const nextPosts = result.blogPosts;
       const nextStudio = cloneStudio(result.content.blogStudio);
       setPosts(nextPosts);
-      setStudio(nextStudio);
+      const currentResources = studioRef.current.resources.map((item) => ({ ...item }));
+      const preserveResourceDraft = JSON.stringify(currentResources) !== JSON.stringify(savedResourcesRef.current);
+      const displayedStudio = preserveResourceDraft ? { ...nextStudio, resources: currentResources } : nextStudio;
+      setStudio(displayedStudio);
+      studioRef.current = displayedStudio;
+      const nextSavedResources = nextStudio.resources.map((item) => ({ ...item }));
+      setSavedResources(nextSavedResources);
+      savedResourcesRef.current = nextSavedResources;
       setMedia(result.media);
-      setFeaturedSelection(nextPosts.find((post) => post.featured)?.id ?? "");
+      const nextFeaturedSelection = nextPosts.find((post) => post.featured)?.id ?? "";
+      const currentFeaturedSelection = featuredSelectionRef.current;
+      const preserveFeaturedDraft = currentFeaturedSelection !== savedFeaturedSelectionRef.current;
+      const displayedFeaturedSelection = preserveFeaturedDraft ? currentFeaturedSelection : nextFeaturedSelection;
+      setFeaturedSelection(displayedFeaturedSelection);
+      featuredSelectionRef.current = displayedFeaturedSelection;
+      setSavedFeaturedSelection(nextFeaturedSelection);
+      savedFeaturedSelectionRef.current = nextFeaturedSelection;
       setLoaded(true);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Blog content could not be loaded.");
@@ -213,6 +259,14 @@ export default function BlogManager() {
       setLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    formRef.current = form;
+    studioRef.current = studio;
+    savedResourcesRef.current = savedResources;
+    featuredSelectionRef.current = featuredSelection;
+    savedFeaturedSelectionRef.current = savedFeaturedSelection;
+  }, [form, studio, savedResources, featuredSelection, savedFeaturedSelection]);
 
   useEffect(() => {
     queueMicrotask(() => void loadData());
@@ -236,38 +290,50 @@ export default function BlogManager() {
   const featuredMetadata = featuredPost ? studio.posts.find((metadata) => metadata.postId === featuredPost.id) : undefined;
 
   function updateForm(patch: Partial<BlogForm>) {
-    setForm((current) => ({ ...current, ...patch }));
+    const nextForm = { ...formRef.current, ...patch };
+    formRef.current = nextForm;
+    setForm(nextForm);
     setNotice("");
+  }
+
+  function updateCurrentForm(update: (current: BlogForm) => BlogForm) {
+    const nextForm = update(formRef.current);
+    formRef.current = nextForm;
+    setForm(nextForm);
+  }
+
+  function setCurrentForm(nextForm: BlogForm) {
+    formRef.current = nextForm;
+    setForm(nextForm);
+  }
+
+  function changeForm(nextForm: BlogForm) {
+    if (saving || !confirmNavigation()) return false;
+    setCurrentForm(nextForm);
+    setFormBaseline(nextForm);
+    setNotice("");
+    return true;
   }
 
   function trackUploadedMedia(asset: UploadedMediaAsset) {
     setMedia((current) => [asset, ...current.filter((item) => item.id !== asset.id)]);
   }
 
+  function updateFeaturedSelection(selection: string) {
+    featuredSelectionRef.current = selection;
+    setFeaturedSelection(selection);
+  }
+
   function startNewPost() {
-    setForm(EMPTY_FORM);
+    if (!changeForm(EMPTY_FORM)) return;
     setNotice("");
     document.getElementById("blog-post-editor")?.scrollIntoView({ behavior: "smooth" });
   }
 
   function editPost(post: BlogPost) {
     const metadata = studio.posts.find((item) => item.postId === post.id);
-    setForm({
-      id: post.id,
-      slug: post.slug,
-      title: post.title,
-      category: post.category,
-      excerpt: post.excerpt,
-      content: post.content,
-      readTime: post.readTime,
-      featured: post.featured,
-      published: post.published,
-      publishedAt: post.publishedAt,
-      tags: post.tags.join(", "),
-      takeaways: post.takeaways.join("\n"),
-      coverImageUrl: metadata?.coverImageUrl ?? "",
-      attachments: metadata?.attachments.map((item) => ({ ...item })) ?? [],
-    });
+    const nextForm = blogFormFromPost(post, metadata);
+    if (!changeForm(nextForm)) return;
     setNotice("");
     document.getElementById("blog-post-editor")?.scrollIntoView({ behavior: "smooth" });
   }
@@ -284,22 +350,32 @@ export default function BlogManager() {
       throw new Error("Your admin session expired. Sign in again to continue.");
     }
     if (!response.ok || !result?.ok) throw new Error(result?.error ?? "Blog artwork and resources could not be saved.");
-    setStudio(cloneStudio(nextStudio));
+    const savedStudio = cloneStudio(nextStudio);
+    const currentResources = studioRef.current.resources.map((item) => ({ ...item }));
+    const preserveNewerResources = JSON.stringify(currentResources) !== JSON.stringify(nextStudio.resources);
+    const displayedStudio = preserveNewerResources
+      ? { ...savedStudio, resources: currentResources }
+      : savedStudio;
+    setStudio(displayedStudio);
+    studioRef.current = displayedStudio;
+    const nextSavedResources = savedStudio.resources.map((item) => ({ ...item }));
+    setSavedResources(nextSavedResources);
+    savedResourcesRef.current = nextSavedResources;
   }
 
-  function toPostPayload() {
+  function toPostPayload(postForm: BlogForm) {
     return {
-      slug: form.slug.trim(),
-      title: form.title.trim(),
-      category: form.category.trim(),
-      excerpt: form.excerpt.trim(),
-      content: form.content.trim(),
-      readTime: form.readTime.trim(),
-      featured: form.featured,
-      published: form.published,
-      publishedAt: form.publishedAt.trim() || new Date().toISOString(),
-      tags: form.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
-      takeaways: form.takeaways.split(/\r?\n/).map((item) => item.trim()).filter(Boolean),
+      slug: postForm.slug.trim(),
+      title: postForm.title.trim(),
+      category: postForm.category.trim(),
+      excerpt: postForm.excerpt.trim(),
+      content: postForm.content.trim(),
+      readTime: postForm.readTime.trim(),
+      featured: postForm.featured,
+      published: postForm.published,
+      publishedAt: postForm.publishedAt.trim() || new Date().toISOString(),
+      tags: postForm.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
+      takeaways: postForm.takeaways.split(/\r?\n/).map((item) => item.trim()).filter(Boolean),
     };
   }
 
@@ -317,22 +393,28 @@ export default function BlogManager() {
   async function savePost(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving) return;
+    const submittedForm = {
+      ...formRef.current,
+      attachments: formRef.current.attachments.map((item) => ({ ...item })),
+    };
+    const submittedStudio = cloneStudio(studioRef.current);
+    submittedStudio.resources = savedResourcesRef.current.map((item) => ({ ...item }));
     setSaving(true);
     setError("");
     setNotice("");
     let postSaved = false;
     let savedPost: BlogPost | undefined;
     try {
-      const attachments = validateResources(form.attachments);
-      if (form.coverImageUrl.trim() && !isValidMediaUrl(form.coverImageUrl.trim())) {
+      const attachments = validateResources(submittedForm.attachments);
+      if (submittedForm.coverImageUrl.trim() && !isValidMediaUrl(submittedForm.coverImageUrl.trim())) {
         throw new Error("Use an HTTP(S) URL or a root-relative path for cover artwork.");
       }
-      const payload = toPostPayload();
-      const editing = Boolean(form.id);
+      const payload = toPostPayload(submittedForm);
+      const editing = Boolean(submittedForm.id);
       const response = await fetch("/api/admin/cms", {
         method: editing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(editing ? { kind: "blog", id: form.id, data: payload } : payload),
+        body: JSON.stringify(editing ? { kind: "blog", id: submittedForm.id, data: payload } : payload),
       });
       const result = (await response.json().catch(() => null)) as BlogResponse | null;
       if (response.status === 401) {
@@ -343,18 +425,26 @@ export default function BlogManager() {
       savedPost = result.post;
       postSaved = true;
 
-      const existing = studio.posts.filter((item) => item.postId !== savedPost?.id);
+      const existing = submittedStudio.posts.filter((item) => item.postId !== savedPost?.id);
       const metadata: BlogPostMetadata = {
         postId: savedPost.id,
-        coverImageUrl: form.coverImageUrl.trim(),
+        coverImageUrl: submittedForm.coverImageUrl.trim(),
         attachments,
       };
       const nextStudio = {
-        ...studio,
+        ...submittedStudio,
         posts: metadata.coverImageUrl || attachments.length ? [...existing, metadata] : existing,
       };
       await saveStudio(nextStudio);
-      setForm(EMPTY_FORM);
+      const savedForm = blogFormFromPost(savedPost, metadata);
+      if (JSON.stringify(formRef.current) === JSON.stringify(submittedForm)) {
+        setCurrentForm(EMPTY_FORM);
+        setFormBaseline(EMPTY_FORM);
+      } else {
+        const latestForm = formRef.current.id ? formRef.current : { ...formRef.current, id: savedPost.id };
+        setCurrentForm(latestForm);
+        setFormBaseline(savedForm);
+      }
       await loadData();
       setNotice(editing ? "Article and supporting assets updated." : "Article created with its supporting assets.");
       setLastSaved(new Date().toLocaleString());
@@ -362,7 +452,11 @@ export default function BlogManager() {
       const reason = saveError instanceof Error ? saveError.message : "Blog post could not be saved.";
       if (postSaved && savedPost) {
         await loadData();
-        setForm({ ...form, id: savedPost.id });
+        const previousMetadata = submittedStudio.posts.find((item) => item.postId === savedPost?.id);
+        const savedArticleBaseline = blogFormFromPost(savedPost, previousMetadata);
+        const latestForm = formRef.current.id ? formRef.current : { ...formRef.current, id: savedPost.id };
+        setCurrentForm(latestForm);
+        setFormBaseline(savedArticleBaseline);
         setError(`The article was saved, but its artwork or resources were not. ${reason}`);
       } else {
         setError(reason);
@@ -374,17 +468,19 @@ export default function BlogManager() {
 
   async function setFeaturedPost() {
     if (saving) return;
+    const requestedSelection = featuredSelectionRef.current;
+    const postSnapshot = posts;
     setSaving(true);
     setError("");
     setNotice("");
-    const changes = posts.filter((post) => post.featured !== (post.id === featuredSelection));
+    const changes = postSnapshot.filter((post) => post.featured !== (post.id === requestedSelection));
     let completed = 0;
     try {
       for (const post of changes) {
         const response = await fetch("/api/admin/cms", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ kind: "blog", id: post.id, data: { featured: post.id === featuredSelection } }),
+          body: JSON.stringify({ kind: "blog", id: post.id, data: { featured: post.id === requestedSelection } }),
         });
         const result = (await response.json().catch(() => null)) as BlogResponse | null;
         if (response.status === 401) {
@@ -394,9 +490,12 @@ export default function BlogManager() {
         if (!response.ok || !result?.ok) throw new Error(result?.error ?? `Featured state for "${post.title}" could not be updated.`);
         completed += 1;
       }
+      setSavedFeaturedSelection(requestedSelection);
+      savedFeaturedSelectionRef.current = requestedSelection;
       await loadData();
-      setForm((current) => current.id ? { ...current, featured: current.id === featuredSelection } : current);
-      setNotice(featuredSelection ? "Featured article updated." : "Featured article cleared.");
+      updateCurrentForm((current) => current.id ? { ...current, featured: current.id === requestedSelection } : current);
+      setFormBaseline((current) => current.id ? { ...current, featured: current.id === requestedSelection } : current);
+      setNotice(requestedSelection ? "Featured article updated." : "Featured article cleared.");
       setLastSaved(new Date().toLocaleString());
     } catch (updateError) {
       const reason = updateError instanceof Error ? updateError.message : "Featured article could not be updated.";
@@ -426,7 +525,11 @@ export default function BlogManager() {
       if (!response.ok || !result?.ok) throw new Error(result?.error ?? "Article status could not be updated.");
       await loadData();
       if (patch.published !== undefined) {
-        setForm((current) => current.id === post.id ? { ...current, published: patch.published ?? current.published } : current);
+        const published = patch.published;
+        if (published !== undefined) {
+          updateCurrentForm((current) => current.id === post.id ? { ...current, published } : current);
+          setFormBaseline((current) => current.id === post.id ? { ...current, published } : current);
+        }
       }
       setNotice(patch.published === undefined ? "Article status updated." : patch.published ? "Article published." : "Article moved to drafts.");
     } catch (updateError) {
@@ -437,7 +540,19 @@ export default function BlogManager() {
   }
 
   async function deletePost(post: BlogPost) {
-    if (!window.confirm(`Permanently delete "${post.title}"? This cannot be undone.`) || saving) return;
+    if (saving) return;
+    const openForm = formRef.current;
+    const openArticleIsDirty = openForm.id === post.id
+      && JSON.stringify(openForm) !== JSON.stringify(formBaseline);
+    const confirmed = openArticleIsDirty
+      ? window.confirm(`Permanently delete "${post.title}"? This will also discard your unsaved edits in the open article. This cannot be undone.`)
+      : window.confirm(`Permanently delete "${post.title}"? This cannot be undone.`);
+    if (!confirmed) return;
+
+    const submittedOpenForm = {
+      ...openForm,
+      attachments: openForm.attachments.map((item) => ({ ...item })),
+    };
     setSaving(true);
     setError("");
     setNotice("");
@@ -451,10 +566,23 @@ export default function BlogManager() {
       const result = (await response.json().catch(() => null)) as BlogResponse | null;
       if (!response.ok || !result?.ok) throw new Error(result?.error ?? "Article could not be deleted.");
       postDeleted = true;
-      const nextStudio = { ...studio, posts: studio.posts.filter((item) => item.postId !== post.id) };
+      const nextStudio = {
+        ...studio,
+        posts: studio.posts.filter((item) => item.postId !== post.id),
+        resources: savedResourcesRef.current.map((item) => ({ ...item })),
+      };
       await saveStudio(nextStudio);
       await loadData();
-      setForm((current) => current.id === post.id ? EMPTY_FORM : current);
+      if (formRef.current.id === post.id) {
+        if (JSON.stringify(formRef.current) === JSON.stringify(submittedOpenForm)) {
+          setCurrentForm(EMPTY_FORM);
+          setFormBaseline(EMPTY_FORM);
+        } else {
+          const newerForm = { ...formRef.current, id: undefined };
+          setCurrentForm(newerForm);
+          setFormBaseline(EMPTY_FORM);
+        }
+      }
       setNotice("Article and its saved references were removed.");
     } catch (deleteError) {
       const reason = deleteError instanceof Error ? deleteError.message : "Article could not be deleted.";
@@ -527,7 +655,7 @@ export default function BlogManager() {
                 <div className="bm-featured-panel">
                   <div className="bm-featured-control">
                     <label className="bm-field"><span>Featured post on live site</span>
-                      <select value={featuredSelection} onChange={(event) => setFeaturedSelection(event.target.value)}>
+                      <select value={featuredSelection} onChange={(event) => updateFeaturedSelection(event.target.value)}>
                         <option value="">No selected feature</option>
                         {posts.map((post) => <option value={post.id} key={post.id}>{post.title}{post.published ? "" : " (draft)"}</option>)}
                       </select>
@@ -551,7 +679,7 @@ export default function BlogManager() {
                   <div className="bm-editor-heading">
                     <div><p className="sm-eyebrow">ARTICLE CONTENT</p><h3>{form.title || "New technical article"}</h3><p>Write and manage the article that appears on the public blog.</p></div>
                     <div className="bm-editor-actions">
-                      {form.id && <button type="button" className="sm-button sm-button-secondary" onClick={() => setForm(EMPTY_FORM)}>Cancel editing</button>}
+                      {form.id && <button type="button" className="sm-button sm-button-secondary" onClick={() => changeForm(EMPTY_FORM)}>Cancel editing</button>}
                       <button type="submit" className="sm-button sm-button-primary" disabled={saving}><Save aria-hidden="true" />{saving ? "Saving…" : form.id ? "Save Article" : "Create Article"}</button>
                     </div>
                   </div>

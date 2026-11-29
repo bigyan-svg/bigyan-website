@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { clearAdminSessionCookie } from "@/lib/auth";
+import { getAdminSessionStatus, invalidateAdminSession } from "@/lib/auth";
+import { isAllowedAdminLogoutOrigin } from "@/lib/admin-logout-origin";
 
 function noStoreJson<T>(body: T, init?: ResponseInit): NextResponse<T> {
   const headers = new Headers(init?.headers);
@@ -12,44 +13,14 @@ function noStoreJson<T>(body: T, init?: ResponseInit): NextResponse<T> {
 }
 
 function isAllowedOrigin(request: Request): boolean {
-  const secFetchSite = request.headers.get("sec-fetch-site");
-  if (
-    secFetchSite &&
-    secFetchSite !== "same-origin" &&
-    secFetchSite !== "same-site" &&
-    secFetchSite !== "none"
-  ) {
-    return false;
-  }
-
-  const origin = request.headers.get("origin");
-  if (!origin) {
-    return true;
-  }
-
-  try {
-    const originUrl = new URL(origin);
-    const requestUrl = new URL(request.url);
-    const allowedHosts = new Set<string>([requestUrl.host.toLowerCase()]);
-
-    const hostHeader = request.headers.get("host")?.trim().toLowerCase();
-    if (hostHeader) {
-      allowedHosts.add(hostHeader);
-    }
-
-    const forwardedHost = request.headers
-      .get("x-forwarded-host")
-      ?.split(",")[0]
-      ?.trim()
-      .toLowerCase();
-    if (forwardedHost) {
-      allowedHosts.add(forwardedHost);
-    }
-
-    return allowedHosts.has(originUrl.host.toLowerCase());
-  } catch {
-    return false;
-  }
+  return isAllowedAdminLogoutOrigin(
+    request.url,
+    request.headers.get("origin"),
+    request.headers.get("sec-fetch-site"),
+    request.headers.get("host"),
+    request.headers.get("x-forwarded-host"),
+    request.headers.get("x-forwarded-proto")
+  );
 }
 
 export async function POST(request: Request) {
@@ -61,7 +32,14 @@ export async function POST(request: Request) {
   }
 
   try {
-    await clearAdminSessionCookie();
+    if (!(await getAdminSessionStatus())) {
+      await invalidateAdminSession();
+      return noStoreJson(
+        { ok: false, error: "Authentication required." },
+        { status: 401 }
+      );
+    }
+    await invalidateAdminSession();
     return noStoreJson({ ok: true }, { status: 200 });
   } catch (error) {
     console.error("[admin/logout] Failed to clear session cookie:", error);

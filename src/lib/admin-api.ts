@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/auth";
+import { renewAdminSessionCookie } from "@/lib/auth";
 
 export function noStoreJson<T>(body: T, init?: ResponseInit): NextResponse<T> {
   const headers = new Headers(init?.headers);
@@ -66,7 +66,7 @@ export async function authorizeAdminRequest(
   }
 
   try {
-    if (!(await isAdminAuthenticated())) {
+    if (!(await renewAdminSessionCookie())) {
       return noStoreJson({ ok: false, error: "Authentication required." }, { status: 401 });
     }
   } catch (error) {

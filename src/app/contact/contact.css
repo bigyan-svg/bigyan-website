@@ -472,6 +472,92 @@ body:has(.contact-theme) > footer a[class*="bg-sky-600"] {
   line-height: 1.5;
 }
 
+.contact-social-actions {
+  display: grid;
+  gap: 0.65rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(105, 154, 169, 0.14);
+}
+
+.contact-whatsapp-button {
+  display: flex;
+  min-height: 3.35rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.72rem;
+  border: 1px solid rgba(97, 213, 160, 0.38);
+  border-radius: 0.72rem;
+  background: linear-gradient(135deg, #25a85a, #187a45);
+  color: #ffffff;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(23, 122, 69, 0.22);
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+
+.contact-whatsapp-button:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 13px 28px rgba(23, 122, 69, 0.28);
+  transform: translateY(-1px);
+}
+
+.contact-whatsapp-button:focus-visible,
+.contact-social-icons a:focus-visible {
+  outline: 3px solid rgba(95, 224, 215, 0.52);
+  outline-offset: 3px;
+}
+
+.contact-whatsapp-button svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.contact-whatsapp-button span {
+  display: grid;
+  line-height: 1;
+}
+
+.contact-whatsapp-button small {
+  margin-bottom: 0.22rem;
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  opacity: 0.82;
+}
+
+.contact-whatsapp-button strong {
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.contact-social-icons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.contact-social-icons a {
+  display: grid;
+  min-height: 2.65rem;
+  place-items: center;
+  border: 1px solid rgba(73, 175, 187, 0.22);
+  border-radius: 0.65rem;
+  background: rgba(10, 35, 46, 0.72);
+  color: #73ddd5;
+  text-decoration: none;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.contact-social-icons a:hover {
+  border-color: rgba(98, 218, 206, 0.48);
+  background: rgba(14, 59, 68, 0.82);
+  transform: translateY(-1px);
+}
+
+.contact-social-icons svg {
+  width: 1rem;
+  height: 1rem;
+}
+
 .contact-email-row {
   display: flex;
   align-items: center;

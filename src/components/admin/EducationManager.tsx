@@ -22,6 +22,7 @@ import "@/app/admin/skills/skills-manager.css";
 import "@/app/admin/education/education-manager.css";
 import AdminWorkspaceSidebar from "@/components/admin/AdminWorkspaceSidebar";
 import CloudinaryUrlField from "@/components/admin/CloudinaryUrlField";
+import { useUnsavedChanges } from "@/components/admin/UnsavedChangesProvider";
 
 interface EducationResource {
   id: string;
@@ -269,6 +270,7 @@ export default function EducationManager() {
       || JSON.stringify(studio) !== JSON.stringify(savedStudio),
     [entries, savedEntries, studio, savedStudio]
   );
+  useUnsavedChanges(isLoaded && hasChanges);
   const visibleCount = entries.filter((entry) => entry.visible).length;
   const ongoingCount = entries.filter((entry) => entry.ongoing).length;
   const documentCount = entries.reduce((sum, entry) => sum + entry.documents.filter((item) => item.url).length, 0)
@@ -363,8 +365,8 @@ export default function EducationManager() {
 
       await saveSection("education", entries);
       entriesSaved = true;
-      await saveSection("educationStudio", studio);
       setSavedEntries(cloneEntries(entries));
+      await saveSection("educationStudio", studio);
       setSavedStudio(cloneStudio(studio));
       setNotice("Education timeline, highlights, records, and academic data saved.");
       setLastSaved(new Date().toLocaleString());

@@ -1,5 +1,5 @@
 import { connection, NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/auth";
+import { clearAdminSessionCookie, isAdminAuthenticated } from "@/lib/auth";
 
 type AdminSessionResponse =
   | { ok: true; authenticated: boolean }
@@ -29,6 +29,9 @@ export async function GET() {
     const authenticated = Boolean(
       await Promise.resolve(isAdminAuthenticated())
     );
+    if (!authenticated) {
+      await clearAdminSessionCookie();
+    }
 
     return noStoreJson({ ok: true, authenticated }, { status: 200 });
   } catch (error) {

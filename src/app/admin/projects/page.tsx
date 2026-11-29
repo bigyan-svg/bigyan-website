@@ -6,7 +6,7 @@ import { isAdminAuthenticated } from "@/lib/auth";
 
 async function ProjectsAccess() {
   await connection();
-  if (!(await isAdminAuthenticated())) redirect("/admin/login");
+  if (!(await isAdminAuthenticated())) redirect("/admin/login?reason=inactive");
 
   return <ProjectsManager />;
 }

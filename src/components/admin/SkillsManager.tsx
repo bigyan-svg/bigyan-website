@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowUpRight,
   Check,
@@ -21,6 +22,11 @@ import {
 import "@/app/admin/skills/skills-manager.css";
 import AdminWorkspaceSidebar from "@/components/admin/AdminWorkspaceSidebar";
 import CloudinaryUrlField from "@/components/admin/CloudinaryUrlField";
+import { isUnmodifiedNavigationClick, useUnsavedChanges } from "@/components/admin/UnsavedChangesProvider";
+import {
+  clearAdminInternalNavigation,
+  markAdminInternalNavigation,
+} from "@/components/admin/AdminSessionLifecycle";
 
 interface SkillItem {
   id: string;
@@ -206,6 +212,7 @@ export default function SkillsManager() {
       || JSON.stringify(studio) !== JSON.stringify(savedStudio),
     [categories, savedCategories, studio, savedStudio]
   );
+  const { confirmNavigation } = useUnsavedChanges(isLoaded && hasChanges);
   const skillCount = categories.reduce((total, category) => total + category.items.length, 0);
   const ratedCount = studio.radar.filter((axis) => axis.value !== null).length;
   const filteredCategories = useMemo(() => {
@@ -490,7 +497,15 @@ export default function SkillsManager() {
                                 onRemove={() => updateCategory(category.id, { attachments: category.attachments.filter((item) => item.id !== resource.id) })}
                               />
                             ))}
-                            <div className="sm-upload-hint"><ImageIcon aria-hidden="true" /><span>Upload files inline or use the <a href="/admin">Global Media Vault</a>.</span></div>
+                            <div className="sm-upload-hint"><ImageIcon aria-hidden="true" /><span>Upload files inline or use the <Link href="/admin" onClick={(event) => {
+                              if (!isUnmodifiedNavigationClick(event)) return;
+                              if (!confirmNavigation()) {
+                                clearAdminInternalNavigation();
+                                event.preventDefault();
+                                return;
+                              }
+                              markAdminInternalNavigation("/admin");
+                            }}>Global Media Vault</Link>.</span></div>
                           </div>
                         </div>
                       </details>

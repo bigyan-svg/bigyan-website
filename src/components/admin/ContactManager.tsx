@@ -23,6 +23,11 @@ import {
 import "@/app/admin/contact/contact-manager.css";
 import AdminWorkspaceSidebar from "@/components/admin/AdminWorkspaceSidebar";
 import CloudinaryUrlField from "@/components/admin/CloudinaryUrlField";
+import { isUnmodifiedNavigationClick, useUnsavedChanges } from "@/components/admin/UnsavedChangesProvider";
+import {
+  clearAdminInternalNavigation,
+  markAdminInternalNavigation,
+} from "@/components/admin/AdminSessionLifecycle";
 
 type InquiryStatus = "UNREAD" | "READ" | "ARCHIVED";
 type FeedFilter = "ALL" | InquiryStatus;
@@ -184,6 +189,7 @@ export default function ContactManager() {
   const reviewedCount = inquiries.filter((item) => item.status === "READ").length;
   const archivedCount = inquiries.filter((item) => item.status === "ARCHIVED").length;
   const dirty = Boolean(data && draft && JSON.stringify(data.content) !== JSON.stringify(draft.content));
+  const { confirmNavigation } = useUnsavedChanges(dirty);
   const visibleInquiries = useMemo(() => {
     const query = search.trim().toLowerCase();
     return inquiries.filter((inquiry) => {
@@ -229,15 +235,24 @@ export default function ContactManager() {
 
   async function saveSettings() {
     if (!draft) return;
+    const submittedDraft = structuredClone(draft);
     setIsSaving(true);
     setError("");
     setNotice("");
     try {
-      await saveSection("profile", draft.content.profile);
-      await saveSection("hero", draft.content.hero);
-      await saveSection("contactStudio", draft.content.contactStudio);
+      await saveSection("profile", submittedDraft.content.profile);
+      setData((current) => current
+        ? { ...current, content: { ...current.content, profile: structuredClone(submittedDraft.content.profile) } }
+        : current);
+      await saveSection("hero", submittedDraft.content.hero);
+      setData((current) => current
+        ? { ...current, content: { ...current.content, hero: structuredClone(submittedDraft.content.hero) } }
+        : current);
+      await saveSection("contactStudio", submittedDraft.content.contactStudio);
+      setData((current) => current
+        ? { ...current, content: { ...current.content, contactStudio: structuredClone(submittedDraft.content.contactStudio) } }
+        : current);
       setNotice("Contact settings and collaboration content saved.");
-      await loadData();
     } catch (saveError) {
       setError(
         saveError instanceof Error
@@ -350,7 +365,15 @@ export default function ContactManager() {
 
       <main className="ca-main">
         <header className="ca-topbar">
-          <div className="ca-crumb"><Link href="/admin">Admin</Link><span>/</span><strong>Inbox &amp; Active Feed</strong></div>
+          <div className="ca-crumb"><Link href="/admin" onClick={(event) => {
+            if (!isUnmodifiedNavigationClick(event)) return;
+            if (!confirmNavigation()) {
+              clearAdminInternalNavigation();
+              event.preventDefault();
+              return;
+            }
+            markAdminInternalNavigation("/admin");
+          }}>Admin</Link><span>/</span><strong>Inbox &amp; Active Feed</strong></div>
           <label className="ca-search"><Search /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search messages" aria-label="Search messages" /></label>
           <span className="ca-session"><i /> Active session</span>
         </header>

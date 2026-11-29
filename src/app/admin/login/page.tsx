@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -27,6 +27,18 @@ export default function AdminLoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      const reason = new URLSearchParams(window.location.search).get("reason");
+      if (reason === "inactive") {
+        setError("Your admin session expired after 15 minutes of inactivity. Sign in again.");
+      } else if (reason === "closed") {
+        setError("Your admin session has ended. Sign in again.");
+      }
+      void fetch("/api/admin/session", { cache: "no-store" }).catch(() => undefined);
+    });
+  }, []);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

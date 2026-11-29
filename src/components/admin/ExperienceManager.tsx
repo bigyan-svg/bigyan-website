@@ -22,6 +22,7 @@ import "@/app/admin/skills/skills-manager.css";
 import "@/app/admin/experience/experience-manager.css";
 import AdminWorkspaceSidebar from "@/components/admin/AdminWorkspaceSidebar";
 import CloudinaryUrlField from "@/components/admin/CloudinaryUrlField";
+import { useUnsavedChanges } from "@/components/admin/UnsavedChangesProvider";
 
 interface ExperienceResource {
   id: string;
@@ -180,6 +181,7 @@ export default function ExperienceManager() {
       || JSON.stringify(endorsements) !== JSON.stringify(savedEndorsements),
     [entries, savedEntries, studio, savedStudio, endorsements, savedEndorsements]
   );
+  useUnsavedChanges(isLoaded && hasChanges);
   const visibleCount = entries.filter((entry) => entry.displayOnSite).length;
   const currentCount = entries.filter((entry) => entry.current).length;
   const filteredEntries = useMemo(() => {
@@ -265,10 +267,10 @@ export default function ExperienceManager() {
       };
 
       await saveSection("experience", entries);
-      await saveSection("experienceStudio", studio);
-      await saveSection("endorsements", endorsements);
       setSavedEntries(cloneEntries(entries));
+      await saveSection("experienceStudio", studio);
       setSavedStudio(cloneStudio(studio));
+      await saveSection("endorsements", endorsements);
       setSavedEndorsements(cloneEndorsements(endorsements));
       setNotice("Experience timeline, highlights, resources, and recommendations saved.");
       setLastSaved(new Date().toLocaleString());

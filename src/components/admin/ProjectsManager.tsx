@@ -21,6 +21,7 @@ import "@/app/admin/projects/projects-manager.css";
 import Image from "next/image";
 import AdminWorkspaceSidebar from "@/components/admin/AdminWorkspaceSidebar";
 import CloudinaryUrlField from "@/components/admin/CloudinaryUrlField";
+import { useUnsavedChanges } from "@/components/admin/UnsavedChangesProvider";
 
 interface ProjectStat {
   id: string;
@@ -383,6 +384,7 @@ export default function ProjectsManager() {
     () => JSON.stringify(projects) !== JSON.stringify(savedProjects),
     [projects, savedProjects]
   );
+  useUnsavedChanges(!loading && hasChanges);
   const filteredProjects = useMemo(() => {
     const query = search.trim().toLowerCase();
     if (!query) return projects;

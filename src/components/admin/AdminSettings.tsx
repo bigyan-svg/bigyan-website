@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { ChevronRight, Eye, EyeOff, KeyRound, ShieldCheck } from "lucide-react";
 import AdminWorkspaceSidebar from "@/components/admin/AdminWorkspaceSidebar";
 import "@/app/admin/dashboard.css";
+import { useUnsavedChanges } from "@/components/admin/UnsavedChangesProvider";
 
 interface PasswordChangeResponse {
   ok?: boolean;
@@ -23,6 +24,7 @@ export default function AdminSettings() {
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  useUnsavedChanges(Boolean(currentPassword || newPassword || confirmPassword));
 
   async function changePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
