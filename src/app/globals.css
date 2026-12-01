@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+.scroll-reveal-stagger-item {
+  display: flex;
+  min-width: 0;
+}
+
+.scroll-reveal-stagger-item > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 :root {
   --background: #fcfdff;
   --surface: #f5f9fc;

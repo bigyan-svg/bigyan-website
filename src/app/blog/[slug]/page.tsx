@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { db } from "@/prisma/db";
 import { getCmsContent } from "@/lib/cms-content";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import "../blog.css";
 
 type ContentBlock =
@@ -428,6 +429,7 @@ async function BlogArticleContent({
         </nav>
 
         {/* Article Header Card */}
+        <ScrollReveal direction="down" duration={650}>
         <header className="tech-panel relative overflow-hidden rounded-3xl p-8 sm:p-12">
           <div
             aria-hidden="true"
@@ -483,9 +485,11 @@ async function BlogArticleContent({
             </div>
           </div>
         </header>
+        </ScrollReveal>
 
         {/* Key Takeaways Box */}
         {article.takeaways.length > 0 && (
+          <ScrollReveal direction="up" delay={80}>
           <section
             aria-label="Key Engineering Takeaways"
             className="tech-panel rounded-3xl p-7 sm:p-8"
@@ -507,11 +511,12 @@ async function BlogArticleContent({
               ))}
             </ul>
           </section>
+          </ScrollReveal>
         )}
 
         {/* Article Body Sections */}
         {sections.length > 0 && (
-          <article className="tech-panel space-y-10 rounded-3xl p-7 sm:p-11">
+          <ScrollReveal as="article" direction="up" delay={80} className="tech-panel space-y-10 rounded-3xl p-7 sm:p-11">
             {sections.map((section, sectionIndex) => (
               <section
                 key={section.heading ? `sec-${section.heading}` : `sec-${sectionIndex}`}
@@ -606,7 +611,7 @@ async function BlogArticleContent({
                 })}
               </section>
             ))}
-          </article>
+          </ScrollReveal>
         )}
 
         {attachments.length > 0 && (
@@ -614,7 +619,7 @@ async function BlogArticleContent({
             <h2 id="blog-article-resources-heading">Article resources</h2>
             <div>
               {attachments.map((resource) => (
-                <a key={resource.id} href={resource.url} target="_blank" rel="noreferrer">
+                <a key={resource.id} href={resource.url} target="_blank" rel="noopener noreferrer">
                   <FileText aria-hidden="true" />
                   <span><strong>{resource.title}</strong><small>{resource.format}</small></span>
                   <ExternalLink aria-hidden="true" />

@@ -20,6 +20,7 @@ import {
   LANGUAGES,
 } from "@/lib/profile";
 import { getCmsContent } from "@/lib/cms-content";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import "./cv.css";
 
 export const metadata: Metadata = {
@@ -36,9 +37,27 @@ export const metadata: Metadata = {
   },
 };
 
+function toSafeExternalUrl(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
 async function CvPageContent() {
   const content = await getCmsContent();
-  const cvUrl = content.cv.currentUrl || CV_FILE_PATH;
+  const cvUrl = content.cv.currentUrl?.startsWith("http")
+    || content.cv.currentUrl?.startsWith("/")
+    ? content.cv.currentUrl
+    : CV_FILE_PATH;
+  const safeWebsiteUrl = toSafeExternalUrl(content.profile.website);
+  const safeLinkedInUrl = toSafeExternalUrl(content.profile.linkedin);
+  const safeGithubUrl = toSafeExternalUrl(content.profile.github);
   const training = content.experience.filter((item) => item.displayOnSite && (
     item.type.toLowerCase().includes("training") ||
     item.type.toLowerCase().includes("workshop")
@@ -54,6 +73,7 @@ async function CvPageContent() {
           </Link>
         </nav>
 
+        <ScrollReveal direction="down" duration={650}>
         <header className="cv-header">
           <div className="cv-header-copy">
             <p className="cv-eyebrow">CURRICULUM VITAE</p>
@@ -70,6 +90,7 @@ async function CvPageContent() {
             Download CV (.docx)
           </a>
         </header>
+        </ScrollReveal>
 
         <section aria-label="Contact details" className="cv-contact-grid">
           <a href={`mailto:${content.profile.email}`} className="cv-contact-item">
@@ -84,37 +105,43 @@ async function CvPageContent() {
             <MapPin aria-hidden="true" />
             <span>{content.profile.address}</span>
           </span>
-          <a
-            href={content.profile.website}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="cv-contact-item"
-          >
-            <ArrowUpRight aria-hidden="true" />
-            <span>bigyansanjyal.com.np</span>
-          </a>
-          <a
-            href={content.profile.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="cv-contact-item"
-          >
-            <ArrowUpRight aria-hidden="true" />
-            <span>LinkedIn · bigyan63</span>
-          </a>
-          <a
-            href={content.profile.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="cv-contact-item"
-          >
-            <ArrowUpRight aria-hidden="true" />
-            <span>GitHub · bigyan-svg</span>
-          </a>
+          {safeWebsiteUrl && (
+            <a
+              href={safeWebsiteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cv-contact-item"
+            >
+              <ArrowUpRight aria-hidden="true" />
+              <span>{new URL(safeWebsiteUrl).hostname.replace(/^www\./, "")}</span>
+            </a>
+          )}
+          {safeLinkedInUrl && (
+            <a
+              href={safeLinkedInUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cv-contact-item"
+            >
+              <ArrowUpRight aria-hidden="true" />
+              <span>LinkedIn · {safeLinkedInUrl.replace(/^https?:\/\/(?:www\.)?linkedin\.com\//i, "").replace(/\/$/, "")}</span>
+            </a>
+          )}
+          {safeGithubUrl && (
+            <a
+              href={safeGithubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cv-contact-item"
+            >
+              <ArrowUpRight aria-hidden="true" />
+              <span>GitHub · {safeGithubUrl.replace(/^https?:\/\/(?:www\.)?github\.com\//i, "").replace(/\/$/, "")}</span>
+            </a>
+          )}
         </section>
 
         <div className="cv-content-grid">
-          <div className="cv-main-column">
+          <ScrollReveal className="cv-main-column">
             <section aria-labelledby="cv-education-heading" className="cv-section">
               <div className="cv-section-heading">
                 <GraduationCap aria-hidden="true" />
@@ -196,9 +223,9 @@ async function CvPageContent() {
                 ))}
               </div>
             </section>
-          </div>
+          </ScrollReveal>
 
-          <aside className="cv-side-column">
+          <ScrollReveal as="aside" className="cv-side-column">
             <section aria-labelledby="cv-skills-heading" className="cv-section">
               <div className="cv-section-heading">
                 <Wrench aria-hidden="true" />
@@ -234,7 +261,7 @@ async function CvPageContent() {
               <h2>References</h2>
               <p>Available upon request.</p>
             </section>
-          </aside>
+          </ScrollReveal>
         </div>
 
         <footer className="cv-footer">

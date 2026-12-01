@@ -13,6 +13,7 @@ export function isSamePublicPage(
   try {
     const destination = new URL(destinationHref, "https://public.local");
     if (destination.origin !== "https://public.local") return false;
+    if (destination.hash) return false;
     return normalizePublicPathname(currentPathname)
       === normalizePublicPathname(destination.pathname);
   } catch {

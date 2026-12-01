@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { GitHubIcon } from "@/components/ui/BrandIcons";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 
 const ALL_CATEGORY = "All";
 
@@ -295,7 +296,12 @@ export default function ProjectsCatalog({ projects }: ProjectsCatalogProps) {
             </button>
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <ScrollReveal
+            as="div"
+            direction="up"
+            stagger={90}
+            className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+          >
             {filteredProjects.map((project) => {
               const caseStudyHref = `/projects/${encodeURIComponent(
                 project.slug
@@ -437,7 +443,7 @@ export default function ProjectsCatalog({ projects }: ProjectsCatalogProps) {
                 </article>
               );
             })}
-          </div>
+          </ScrollReveal>
         )}
       </div>
     </div>

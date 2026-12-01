@@ -98,6 +98,7 @@ body:has(.experience-theme) > footer a[class*="bg-sky-600"] {
 
 .experience-theme {
   min-height: 100%;
+  overflow-x: clip;
   color: #e8f3f8;
 }
 
@@ -453,6 +454,16 @@ body:has(.experience-theme) > footer a[class*="bg-sky-600"] {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.experience-empty-state {
+  grid-column: 1 / -1;
+  padding: 1.25rem;
+  border: 1px solid rgba(73, 175, 187, 0.18);
+  border-radius: 0.75rem;
+  background: rgba(9, 25, 38, 0.72);
+  color: #b6c7d0;
+  text-align: center;
 }
 
 .experience-timeline::before {

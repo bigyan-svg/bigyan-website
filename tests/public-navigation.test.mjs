@@ -6,6 +6,11 @@ import {
   isSamePublicPage,
   normalizePublicPathname,
 } from "../src/lib/public-navigation.ts";
+import {
+  HOMEPAGE_AVAILABILITY_TEXT,
+  HOMEPAGE_PRIMARY_TEXT,
+  HOMEPAGE_SUBTITLE_TEXT,
+} from "../src/lib/homepage-typewriter.ts";
 
 test("public navigation normalizes trailing slashes", () => {
   assert.equal(normalizePublicPathname("/projects/"), "/projects");
@@ -17,7 +22,7 @@ test("public navigation recognizes same-page destinations", () => {
   assert.equal(isSamePublicPage("/", "/"), true);
   assert.equal(isSamePublicPage("/projects/", "/projects"), true);
   assert.equal(isSamePublicPage("/blog", "/blog/"), true);
-  assert.equal(isSamePublicPage("/", "/#about"), true);
+  assert.equal(isSamePublicPage("/", "/#about"), false);
 });
 
 test("public navigation preserves different-page destinations", () => {
@@ -32,4 +37,16 @@ test("same-page reload marker is consumed only before expiry", () => {
   assert.equal(consumePublicSamePageReloadMarker(marker, 11_000), false);
   assert.equal(consumePublicSamePageReloadMarker("malformed", 1_000), false);
   assert.equal(consumePublicSamePageReloadMarker(null, 1_000), false);
+});
+
+test("homepage typewriter uses the exact required text", () => {
+  assert.equal(HOMEPAGE_PRIMARY_TEXT, "Hi, I'm Bigyan Sanjyal");
+  assert.equal(
+    HOMEPAGE_SUBTITLE_TEXT,
+    "Computer Engineering Student & Internship Candidate"
+  );
+  assert.equal(
+    HOMEPAGE_AVAILABILITY_TEXT,
+    "Available for internship opportunities"
+  );
 });

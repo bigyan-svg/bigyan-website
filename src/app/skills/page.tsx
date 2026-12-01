@@ -14,6 +14,7 @@ import {
   LaptopMinimal,
 } from "lucide-react";
 import { getCmsContent } from "@/lib/cms-content";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import {
   getSkillBrandIcon,
   getSkillIconBadgeColor,
@@ -67,6 +68,7 @@ async function SkillsPageContent() {
           </Link>
         </nav>
 
+        <ScrollReveal direction="down" duration={650}>
         <header className="skills-hero">
           <div className="skills-hero-copy">
             <p className="skills-hero-eyebrow">
@@ -130,8 +132,12 @@ async function SkillsPageContent() {
             </svg>
           </figure>
         </header>
+        </ScrollReveal>
 
         <div id="skill-domains" className="skills-domain-list">
+          {skillGroups.length === 0 && (
+            <p className="skills-empty-state">Technical skills have not been added yet.</p>
+          )}
           {skillGroups.map((group, index) => {
             const Icon = DOMAIN_ICONS[index] ?? Layers;
             const sectionId =
@@ -145,7 +151,7 @@ async function SkillsPageContent() {
                 aria-labelledby={`${sectionId}-heading`}
                 className="skills-domain-section"
               >
-                <header className="skills-domain-header">
+                <ScrollReveal as="header" className="skills-domain-header">
                   <div className="skills-domain-title">
                     <Icon aria-hidden="true" />
                     <div>
@@ -162,7 +168,7 @@ async function SkillsPageContent() {
                       <span>listed skills</span>
                     </div>
                   </div>
-                </header>
+                </ScrollReveal>
 
                 <ul className="skills-grid">
                   {group.skills.map((skill, skillIndex) => {
@@ -173,7 +179,11 @@ async function SkillsPageContent() {
                         ? brandIcon.Component
                         : undefined;
                     return (
-                      <li key={`${group.id}-${item?.id ?? skillIndex}`} className="skills-card">
+                      <li
+                        key={`${group.id}-${item?.id ?? skillIndex}`}
+                        className="skills-card"
+                      >
+                        <ScrollReveal className="skills-card-reveal">
                         <div className="skills-card-art">
                           {BrandComponent && brandIcon ? (
                             <BrandComponent
@@ -211,6 +221,7 @@ async function SkillsPageContent() {
                           <h3>{skill}</h3>
                           {item?.description && <p>{item.description}</p>}
                         </div>
+                        </ScrollReveal>
                       </li>
                     );
                   })}
@@ -228,7 +239,6 @@ async function SkillsPageContent() {
             );
           })}
         </div>
-
         {ratedAxes.length >= 3 && (
           <section className="skills-radar-section" aria-labelledby="skills-radar-heading">
             <div className="skills-section-heading">

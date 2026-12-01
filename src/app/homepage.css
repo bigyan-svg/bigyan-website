@@ -169,6 +169,46 @@ body:has(.homepage-theme) .homepage-theme a.bg-slate-950 {
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.26);
 }
 
+.homepage-typewriter-cursor {
+  display: inline-block;
+  width: 0.08em;
+  height: 0.82em;
+  margin-left: 0.12em;
+  vertical-align: -0.08em;
+  background: currentColor;
+  animation: homepage-typewriter-blink 760ms steps(1, end) infinite;
+}
+
+.homepage-availability {
+  opacity: 0;
+  transform: translateY(0.35rem);
+  transition:
+    opacity 420ms ease,
+    transform 420ms ease;
+}
+
+.homepage-availability.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes homepage-typewriter-blink {
+  0%, 48% { opacity: 1; }
+  49%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homepage-typewriter-cursor {
+    display: none;
+  }
+
+  .homepage-availability {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 .homepage-theme .home-dossier {
   border-color: rgba(52, 211, 199, 0.22);
   background:

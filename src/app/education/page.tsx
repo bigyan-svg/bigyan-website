@@ -13,6 +13,7 @@ import {
   MapPin,
 } from "lucide-react";
 import { getCmsContent } from "@/lib/cms-content";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import "./education.css";
 
 export const metadata: Metadata = {
@@ -49,6 +50,7 @@ async function EducationPageContent() {
           </Link>
         </nav>
 
+        <ScrollReveal direction="down" duration={650}>
         <section className="education-hero">
           <div className="education-hero-copy">
             <p className="education-eyebrow">
@@ -85,6 +87,7 @@ async function EducationPageContent() {
             <span className="education-orbit-node education-orbit-node-two" />
           </div>
         </section>
+        </ScrollReveal>
 
         <section className="education-stat-grid" aria-label="Education overview">
           <article className="education-stat-card">
@@ -130,8 +133,13 @@ async function EducationPageContent() {
           </div>
 
           <ol className="education-timeline">
-            {education.map((item) => (
-              <li className="education-timeline-entry" key={item.id}>
+            {education.length === 0 && (
+              <li className="education-empty-state">
+                Education details have not been added yet.
+              </li>
+            )}
+            {education.map((item, index) => (
+              <ScrollReveal key={item.id} as="li" direction="left" delay={Math.min(index * 90, 360)} className="education-timeline-entry">
                 <span className="education-timeline-node" aria-hidden="true" />
                 <span className="education-timeline-label">
                   {item.ongoing ? "Current studies" : "Education"}
@@ -200,14 +208,14 @@ async function EducationPageContent() {
                   {item.documents.filter((document) => document.title && document.url).length > 0 && (
                     <div className="education-document-links">
                       {item.documents.filter((document) => document.title && document.url).map((document) => (
-                        <a key={document.id} href={document.url} target="_blank" rel="noreferrer">
+                        <a key={document.id} href={document.url} target="_blank" rel="noopener noreferrer">
                           <FileText aria-hidden="true" />{document.title}<ExternalLink aria-hidden="true" />
                         </a>
                       ))}
                     </div>
                   )}
                 </article>
-              </li>
+              </ScrollReveal>
             ))}
           </ol>
         </section>
@@ -228,7 +236,7 @@ async function EducationPageContent() {
                   {(item.period || item.location) && <p className="education-extra-meta">{[item.period, item.location].filter(Boolean).join(" · ")}</p>}
                   <p>{item.summary}</p>
                   {item.skills.length > 0 && <div className="education-course-tags"><h4>Methods &amp; skills</h4><div>{item.skills.map((skill) => <span key={skill}>{skill}</span>)}</div></div>}
-                  {item.documents.filter((document) => document.title && document.url).map((document) => <a className="education-extra-link" href={document.url} target="_blank" rel="noreferrer" key={document.id}><FileText aria-hidden="true" />{document.title}<ExternalLink aria-hidden="true" /></a>)}
+                  {item.documents.filter((document) => document.title && document.url).map((document) => <a className="education-extra-link" href={document.url} target="_blank" rel="noopener noreferrer" key={document.id}><FileText aria-hidden="true" />{document.title}<ExternalLink aria-hidden="true" /></a>)}
                 </article>
               ))}
             </div>
@@ -249,8 +257,8 @@ async function EducationPageContent() {
                   {item.description && <p>{item.description}</p>}
                   {item.credentialId && <p className="education-extra-meta">Credential ID: {item.credentialId}</p>}
                   <div className="education-document-links">
-                    {item.credentialUrl && <a href={item.credentialUrl} target="_blank" rel="noreferrer"><ExternalLink aria-hidden="true" />Verify credential</a>}
-                    {item.fileUrl && <a href={item.fileUrl} target="_blank" rel="noreferrer"><FileText aria-hidden="true" />View certificate</a>}
+                    {item.credentialUrl && <a href={item.credentialUrl} target="_blank" rel="noopener noreferrer"><ExternalLink aria-hidden="true" />Verify credential</a>}
+                    {item.fileUrl && <a href={item.fileUrl} target="_blank" rel="noopener noreferrer"><FileText aria-hidden="true" />View certificate</a>}
                   </div>
                 </article>
               ))}
@@ -270,7 +278,7 @@ async function EducationPageContent() {
                   <div className="education-extra-card-heading"><span className="education-institution-mark"><Award aria-hidden="true" /></span><div><h3>{item.title}</h3>{item.issuer && <p>{item.issuer}</p>}</div></div>
                   {item.date && <p className="education-extra-meta">{item.date}</p>}
                   {item.description && <p>{item.description}</p>}
-                  {item.documentUrl && <a className="education-extra-link" href={item.documentUrl} target="_blank" rel="noreferrer"><FileText aria-hidden="true" />Supporting document<ExternalLink aria-hidden="true" /></a>}
+                  {item.documentUrl && <a className="education-extra-link" href={item.documentUrl} target="_blank" rel="noopener noreferrer"><FileText aria-hidden="true" />Supporting document<ExternalLink aria-hidden="true" /></a>}
                 </article>
               ))}
             </div>
@@ -301,8 +309,8 @@ async function EducationPageContent() {
               <div><p className="education-section-kicker">VERIFICATION &amp; DOWNLOADS</p><h2 id="education-verification-heading">Academic documents</h2></div>
             </div>
             <div className="education-document-links">
-              {verificationAssets.map((asset) => <a key={asset.id} href={asset.url} target="_blank" rel="noreferrer"><FileText aria-hidden="true" />{asset.title}<span>{asset.format}</span><ExternalLink aria-hidden="true" /></a>)}
-              {content.educationStudio.verification.registrarUrl && <a href={content.educationStudio.verification.registrarUrl} target="_blank" rel="noreferrer"><GraduationCap aria-hidden="true" />Official verification page<ExternalLink aria-hidden="true" /></a>}
+              {verificationAssets.map((asset) => <a key={asset.id} href={asset.url} target="_blank" rel="noopener noreferrer"><FileText aria-hidden="true" />{asset.title}<span>{asset.format}</span><ExternalLink aria-hidden="true" /></a>)}
+              {content.educationStudio.verification.registrarUrl && <a href={content.educationStudio.verification.registrarUrl} target="_blank" rel="noopener noreferrer"><GraduationCap aria-hidden="true" />Official verification page<ExternalLink aria-hidden="true" /></a>}
             </div>
           </section>
         )}

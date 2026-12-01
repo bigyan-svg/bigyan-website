@@ -15,6 +15,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { getCmsContent } from "@/lib/cms-content";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import "./experience.css";
 
 export const metadata: Metadata = {
@@ -53,6 +54,7 @@ async function ExperiencePageContent() {
           </Link>
         </nav>
 
+        <ScrollReveal direction="down" duration={650}>
         <section className="experience-hero">
           <div className="experience-hero-copy">
             <p className="experience-eyebrow">
@@ -89,6 +91,7 @@ async function ExperiencePageContent() {
             <span className="experience-orbit-dot experience-orbit-dot-three" />
           </div>
         </section>
+        </ScrollReveal>
 
         <section className="experience-stat-grid" aria-label="Project and training summary">
           <article className="experience-stat-card">
@@ -131,8 +134,13 @@ async function ExperiencePageContent() {
           </div>
 
           <ol className="experience-timeline">
-            {activities.map((activity) => (
-              <li key={activity.id} className="experience-timeline-entry">
+            {activities.length === 0 && (
+              <li className="experience-empty-state">
+                Project and training details have not been added yet.
+              </li>
+            )}
+            {activities.map((activity, index) => (
+              <ScrollReveal key={activity.id} as="li" direction="left" delay={Math.min(index * 90, 360)} className="experience-timeline-entry">
                 <span className="experience-timeline-node" aria-hidden="true" />
                 <article className="experience-role-card">
                   <div className="experience-role-card-heading">
@@ -174,7 +182,7 @@ async function ExperiencePageContent() {
                   {activity.documents.length > 0 && (
                     <div className="experience-documents">
                       {activity.documents.filter((document) => document.title && document.url).map((document) => (
-                        <a key={document.id} href={document.url} target="_blank" rel="noreferrer">
+                        <a key={document.id} href={document.url} target="_blank" rel="noopener noreferrer">
                           <BookOpen aria-hidden="true" />{document.title}<ExternalLink aria-hidden="true" />
                         </a>
                       ))}
@@ -196,7 +204,7 @@ async function ExperiencePageContent() {
                     ))}
                   </ul>
                 </article>
-              </li>
+              </ScrollReveal>
             ))}
           </ol>
         </section>
@@ -212,7 +220,7 @@ async function ExperiencePageContent() {
             </div>
             <div className="experience-resource-grid">
               {resources.map((resource) => (
-                <a key={resource.id} href={resource.url} target="_blank" rel="noreferrer">
+                <a key={resource.id} href={resource.url} target="_blank" rel="noopener noreferrer">
                   <BookOpen aria-hidden="true" />
                   <span><strong>{resource.title}</strong><small>{resource.format}</small></span>
                   <ExternalLink aria-hidden="true" />

@@ -27,9 +27,12 @@ import {
 } from "@/components/ui/BrandIcons";
 import {
   SKILL_GROUPS as CV_SKILL_GROUPS,
+  CV_FILE_PATH,
 } from "@/lib/profile";
 import { getCmsContent } from "@/lib/cms-content";
 import { db } from "@/prisma/db";
+import HomepageHeroTypewriter from "@/components/homepage/HomepageHeroTypewriter";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 
 interface IconProps {
   className?: string;
@@ -233,6 +236,7 @@ async function HomePageContent() {
     <div className="homepage-theme px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
       <div className="mx-auto max-w-7xl space-y-16">
         {/* 1. HERO SECTION */}
+        <ScrollReveal direction="up" delay={80}>
         <section
           aria-labelledby="hero-heading"
           className="homepage-hero relative overflow-hidden rounded-3xl p-6 sm:p-9 lg:p-12"
@@ -280,18 +284,7 @@ async function HomePageContent() {
                 </span>
               </div>
 
-              <h1
-                id="hero-heading"
-                className="mt-6 text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]"
-              >
-                <span className="block text-cyan-400">
-                  {content.hero.headline}
-                </span>
-                <span className="mt-2 block">{content.hero.subheadline}</span>{" "}
-                <span className="text-gradient-premium">
-                  {content.hero.statusLabel}
-                </span>
-              </h1>
+              <HomepageHeroTypewriter />
 
               <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
                 {content.hero.valueProposition}
@@ -358,6 +351,8 @@ async function HomePageContent() {
                     fill
                     sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 35vw"
                     unoptimized
+                    loading="eager"
+                    fetchPriority="high"
                     className="object-contain"
                   />
                 </div>
@@ -459,8 +454,10 @@ async function HomePageContent() {
             </div>
           </div>
         </section>
+        </ScrollReveal>
 
         {/* 2. METRICS & ABOUT SECTION */}
+        <ScrollReveal direction="up" delay={80}>
         <section
           id="about"
           aria-labelledby="about-heading"
@@ -528,6 +525,8 @@ async function HomePageContent() {
         </section>
 
         {/* 3. FEATURED PROJECTS SECTION */}
+        </ScrollReveal>
+        <ScrollReveal direction="up" delay={80}>
         <section
           id="projects"
           aria-labelledby="projects-heading"
@@ -680,8 +679,10 @@ async function HomePageContent() {
             })}
           </div>
         </section>
+        </ScrollReveal>
 
         {/* 4. CORE SKILLS MATRIX */}
+        <ScrollReveal direction="up" delay={80}>
         <section
           id="skills"
           aria-labelledby="skills-heading"
@@ -770,8 +771,10 @@ async function HomePageContent() {
             )}
           </div>
         </section>
+        </ScrollReveal>
 
         {/* 5. EXPERIENCE & EDUCATION SNAPSHOT */}
+        <ScrollReveal direction="up" delay={80}>
         <section
           aria-label="Project work and education"
           className="grid gap-8 lg:grid-cols-2"
@@ -891,8 +894,10 @@ async function HomePageContent() {
             </div>
           </div>
         </section>
+        </ScrollReveal>
 
         {(content.publications.length > 0 || content.endorsements.length > 0) && (
+          <ScrollReveal direction="up" delay={80}>
           <section aria-label="Publications and endorsements" className="grid gap-6 lg:grid-cols-2">
             {content.publications.length > 0 && (
               <div className="tech-panel rounded-3xl p-6 sm:p-8">
@@ -942,9 +947,11 @@ async function HomePageContent() {
               </div>
             )}
           </section>
+          </ScrollReveal>
         )}
 
         {/* 6. TECHNICAL BLOG PREVIEW */}
+        <ScrollReveal direction="up" delay={80}>
         <section
           id="blog"
           aria-labelledby="blog-heading"
@@ -1037,6 +1044,9 @@ async function HomePageContent() {
             )}
           </div>
         </section>
+        </ScrollReveal>
+
+        <ScrollReveal direction="scale" delay={80}>
 
         {/* 7. CV & COLLABORATION FINALE CTA */}
         <section
@@ -1086,7 +1096,7 @@ async function HomePageContent() {
               </Link>
 
               <a
-                href={content.cv.currentUrl}
+                href={content.cv.currentUrl || CV_FILE_PATH}
                 download
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-6 py-3.5 text-sm font-semibold text-slate-100 transition hover:border-sky-400/60 hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:outline-none"
               >
@@ -1096,6 +1106,7 @@ async function HomePageContent() {
             </div>
           </div>
         </section>
+        </ScrollReveal>
       </div>
     </div>
   );

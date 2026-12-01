@@ -29,6 +29,7 @@ import {
   WhatsAppIcon,
 } from "@/components/ui/BrandIcons";
 import "./contact.css";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 
 const INQUIRY_TOPICS = [
   "Computer Engineering Internship",
@@ -294,6 +295,7 @@ export default function ContactClient({
           </Link>
         </nav>
 
+        <ScrollReveal direction="down" duration={650}>
         <section className="contact-hero">
           <div className="contact-hero-copy">
             <p className="contact-eyebrow">
@@ -329,9 +331,10 @@ export default function ContactClient({
             <span className="contact-orbit-node contact-orbit-node-two" />
           </div>
         </section>
+        </ScrollReveal>
 
         <div className="contact-main-grid">
-          <aside className="contact-sidebar">
+          <ScrollReveal as="aside" className="contact-sidebar">
             <section className="contact-card">
               <div className="contact-card-heading">
                 <span className="contact-section-number">01</span>
@@ -444,7 +447,7 @@ export default function ContactClient({
                       {profile.bookingSlots.filter((slot) => slot.enabled).map((slot) => <li key={slot.id}>{slot.label}</li>)}
                     </ul>
                   )}
-                  <a className="contact-booking-link" href={profile.calendar.bookingUrl} target="_blank" rel="noreferrer">Open booking calendar <ExternalLink aria-hidden="true" /></a>
+                  <a className="contact-booking-link" href={profile.calendar.bookingUrl} target="_blank" rel="noopener noreferrer">Open booking calendar <ExternalLink aria-hidden="true" /></a>
                 </div>
               </section>
             )}
@@ -460,8 +463,9 @@ export default function ContactClient({
                 </p>
               </div>
             </section>
-          </aside>
+          </ScrollReveal>
 
+          <ScrollReveal>
           <section className="contact-form-card" aria-label="Direct inquiry form">
             <div className="contact-form-heading">
               <span className="contact-form-heading-icon"><MessageSquare aria-hidden="true" /></span>
@@ -645,26 +649,31 @@ export default function ContactClient({
               </form>
             )}
           </section>
+          </ScrollReveal>
         </div>
 
         <section className="contact-process-section">
-          <div className="contact-process-heading">
+          <ScrollReveal className="contact-process-heading">
             <p className="contact-section-kicker">HOW IT WORKS</p>
             <h2>Start a conversation</h2>
-          </div>
+          </ScrollReveal>
           <div className="contact-process-grid">
             {(profile.workflow.length ? profile.workflow : [
               { id: "topic", title: "Choose a topic", subtitle: "", description: "Select the inquiry type that best fits your message.", assetTitle: "", assetFormat: "", assetUrl: "" },
               { id: "context", title: "Share context", subtitle: "", description: "Include goals, technical details, and any useful timeline.", assetTitle: "", assetFormat: "", assetUrl: "" },
               { id: "email", title: "Continue by email", subtitle: "", description: "Your reply will go to the email address provided in the form.", assetTitle: "", assetFormat: "", assetUrl: "" },
             ]).map((step, index) => (
-              <article className="contact-process-card" key={step.id}>
+              <ScrollReveal
+                as="article"
+                className="contact-process-card"
+                key={step.id}
+              >
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <h3>{step.title}</h3>
                 {step.subtitle && <strong>{step.subtitle}</strong>}
                 <p>{step.description}</p>
-                {step.assetUrl && <a className="contact-process-download" href={step.assetUrl} target="_blank" rel="noreferrer"><Download aria-hidden="true" />{step.assetTitle || `Download ${step.assetFormat || "resource"}`}</a>}
-              </article>
+                {step.assetUrl && <a className="contact-process-download" href={step.assetUrl} target="_blank" rel="noopener noreferrer"><Download aria-hidden="true" />{step.assetTitle || `Download ${step.assetFormat || "resource"}`}</a>}
+              </ScrollReveal>
             ))}
           </div>
         </section>
@@ -684,7 +693,7 @@ export default function ContactClient({
               <p className="contact-section-kicker">PUBLIC RESOURCES</p>
               <h2>Contact &amp; collaboration assets</h2>
               <div className="contact-extra-grid">{visibleAssets.map((item) => (
-                <a className="contact-extra-card" href={item.url} key={item.id} target="_blank" rel="noreferrer">
+                <a className="contact-extra-card" href={item.url} key={item.id} target="_blank" rel="noopener noreferrer">
                   <FileText aria-hidden="true" /><strong>{item.title}</strong><small>{item.format}</small><Download aria-hidden="true" />
                 </a>
               ))}</div>

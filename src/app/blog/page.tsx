@@ -18,6 +18,7 @@ import {
 import { db } from "@/prisma/db";
 import { getCmsContent } from "@/lib/cms-content";
 import "./blog.css";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 
 export const metadata: Metadata = {
   title: "Technical Blog & Engineering Notes | Bigyan Sanjyal",
@@ -414,6 +415,7 @@ async function BlogListContent({ searchParams }: BlogPageProps) {
           </Link>
         </nav>
 
+        <ScrollReveal direction="down" duration={650}>
         <section className="blog-hero">
           <div className="blog-hero-copy">
             <p className="blog-eyebrow">
@@ -489,6 +491,7 @@ async function BlogListContent({ searchParams }: BlogPageProps) {
             </div>
           )}
         </section>
+        </ScrollReveal>
 
         {loadError ? (
           <section role="alert" className="blog-state-card">
@@ -528,7 +531,9 @@ async function BlogListContent({ searchParams }: BlogPageProps) {
                   <h2>Featured post</h2>
                   {searchQuery && <span>{filteredPosts.length} matches</span>}
                 </div>
-                <FeaturedPostCard post={featuredPost} />
+                <ScrollReveal direction="up">
+                  <FeaturedPostCard post={featuredPost} />
+                </ScrollReveal>
               </section>
             )}
 
@@ -538,11 +543,11 @@ async function BlogListContent({ searchParams }: BlogPageProps) {
                   <h2>{searchQuery ? "More matching articles" : "All articles"}</h2>
                   <span>{filteredPosts.length} posts</span>
                 </div>
-                <div className="blog-post-grid">
+                <ScrollReveal as="div" direction="up" stagger={90} className="blog-post-grid">
                   {gridPosts.map((post) => (
                     <PostCard key={post.slug} post={post} />
                   ))}
-                </div>
+                </ScrollReveal>
               </section>
             )}
           </>
@@ -573,7 +578,7 @@ async function BlogListContent({ searchParams }: BlogPageProps) {
             </div>
             <div className="blog-resource-grid">
               {blogStudio.resources.filter((resource) => resource.title && resource.url).map((resource) => (
-                <a key={resource.id} href={resource.url} target="_blank" rel="noreferrer">
+                <a key={resource.id} href={resource.url} target="_blank" rel="noopener noreferrer">
                   <FileText aria-hidden="true" />
                   <span><strong>{resource.title}</strong><small>{resource.format}</small></span>
                   <ArrowUpRight aria-hidden="true" />

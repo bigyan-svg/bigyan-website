@@ -8,8 +8,8 @@ import {
   LinkedInIcon,
 } from "@/components/ui/BrandIcons";
 import { PROFILE } from "@/lib/profile";
-import { usePathname } from "next/navigation";
 import { handlePublicSamePageNavigation } from "@/lib/public-navigation";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 
 interface NavItem {
   readonly label: string;
@@ -53,7 +53,6 @@ export function Footer({
   showAdminLink = true,
   cvHref = "/cv/download",
 }: FooterProps = {}) {
-  const pathname = usePathname();
   const [currentYear, setCurrentYear] = useState<number | null>(null);
 
   useEffect(() => {
@@ -85,12 +84,12 @@ export function Footer({
 
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
-          {/* Column 1: Brand Identity & Quick CV Access */}
-          <div className="lg:col-span-5">
+          <ScrollReveal className="lg:col-span-5">
+          <div>
             <Link
               href="/"
               onClick={(event) =>
-                handlePublicSamePageNavigation(event, pathname, "/")
+                handlePublicSamePageNavigation(event, window.location.pathname, "/")
               }
               className="group inline-flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-600"
             >
@@ -126,7 +125,7 @@ export function Footer({
               <Link
                 href="/cv"
                 onClick={(event) =>
-                  handlePublicSamePageNavigation(event, pathname, "/cv")
+                  handlePublicSamePageNavigation(event, window.location.pathname, "/cv")
                 }
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-sky-300 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
               >
@@ -145,12 +144,10 @@ export function Footer({
               )}
             </div>
           </div>
+          </ScrollReveal>
 
-          {/* Column 2: Portfolio Sitemap */}
-          <nav
-            aria-labelledby="footer-sitemap-heading"
-            className="lg:col-span-4"
-          >
+          <ScrollReveal className="lg:col-span-4">
+          <nav aria-labelledby="footer-sitemap-heading">
             <h2
               id="footer-sitemap-heading"
               className="text-xs font-bold tracking-widest text-slate-900 uppercase"
@@ -163,7 +160,7 @@ export function Footer({
                   <Link
                     href={item.href}
                     onClick={(event) =>
-                      handlePublicSamePageNavigation(event, pathname, item.href)
+                      handlePublicSamePageNavigation(event, window.location.pathname, item.href)
                     }
                     className="inline-block rounded-md transition-colors hover:text-sky-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
                   >
@@ -173,9 +170,10 @@ export function Footer({
               ))}
             </ul>
           </nav>
+          </ScrollReveal>
 
-          {/* Column 3: Profiles, System Access & Back to Top */}
-          <div className="flex flex-col justify-between lg:col-span-3 lg:items-end">
+          <ScrollReveal className="lg:col-span-3">
+          <div className="flex flex-col justify-between lg:items-end">
             <div className="w-full lg:text-right">
               <h2
                 id="footer-networks-heading"
@@ -237,6 +235,7 @@ export function Footer({
               </button>
             </div>
           </div>
+          </ScrollReveal>
         </div>
 
         {/* Bottom Copyright & Stack Bar */}

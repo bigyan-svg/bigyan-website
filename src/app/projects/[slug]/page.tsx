@@ -18,6 +18,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { GitHubIcon } from "@/components/ui/BrandIcons";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import { getCmsContent } from "@/lib/cms-content";
 import "./case-study.css";
 
@@ -191,6 +192,7 @@ async function ProjectCaseStudyContent({
           </span>
         </nav>
 
+        <ScrollReveal direction="down" duration={650}>
         <header className="case-study-hero">
           <div className="case-study-hero-copy">
             <div className="case-study-eyebrow">
@@ -354,6 +356,7 @@ async function ProjectCaseStudyContent({
             {project.collaborationLab && <span><Layers3 aria-hidden="true" />{project.collaborationLab}</span>}
           </div>
         </header>
+        </ScrollReveal>
 
         <section
           aria-labelledby="case-study-summary-heading"
